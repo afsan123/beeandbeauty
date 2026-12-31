@@ -19,6 +19,11 @@ test('a campaign shows only while its coupon works', async () => {
   assert.equal(campaign.minSpend, 500);
   assert.ok(campaign.endsAt);
 
+  sql(`update coupons set usage_limit = 2, used_count = 2 where code = 'TESTSALE'`);
+  assert.equal(await getCurrentCampaign(), null);
+  sql(`update coupons set used_count = 1 where code = 'TESTSALE'`);
+  assert.ok(await getCurrentCampaign());
+
   sql(`update coupons set expires_at = now() - interval '1 minute' where code = 'TESTSALE'`);
   assert.equal(await getCurrentCampaign(), null);
 });

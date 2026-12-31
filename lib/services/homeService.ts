@@ -17,7 +17,7 @@ export async function getCurrentCampaign(now = new Date()): Promise<Campaign | n
 
   const { data, error } = await supabaseAdmin
     .from('coupons')
-    .select('code, min_spend, starts_at, expires_at')
+    .select('code, min_spend, starts_at, expires_at, usage_limit, used_count')
     .eq('is_active', true)
     .in('code', offers.map((o) => o.code));
   if (error) throw toServiceError(error, 'Loading the campaign');
@@ -25,6 +25,7 @@ export async function getCurrentCampaign(now = new Date()): Promise<Campaign | n
   const live = new Map(
     data
       .filter((c) => (!c.starts_at || new Date(c.starts_at) <= now) && (!c.expires_at || new Date(c.expires_at) > now))
+      .filter((c) => c.usage_limit === null || c.used_count < c.usage_limit)
       .map((c) => [c.code, c])
   );
   const offer = offers.find((o) => live.has(o.code));

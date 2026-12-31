@@ -81,7 +81,7 @@ export function HeroCarousel({ banners }: { banners: BannerSlide[] }) {
               {slide.tagline && (
                 <p className="relative border border-[#D4AF37] px-3.5 py-1 text-sm font-bold uppercase tracking-[0.08em] text-[#D4AF37]">{slide.tagline}</p>
               )}
-              <Heading className="relative max-w-[20ch] text-balance font-serif text-[clamp(32px,5vw,58px)] font-bold leading-tight">
+              <Heading className="relative max-w-[20ch] text-balance font-serif text-[clamp(32px,5vw,58px)] font-bold leading-tight text-white">
                 {slide.title}
               </Heading>
               {slide.subtitle && <p className="relative max-w-[56ch]">{slide.subtitle}</p>}

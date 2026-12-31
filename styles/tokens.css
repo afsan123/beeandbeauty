@@ -58,8 +58,8 @@
   --bb-star: #D4AF37;
 
   /* Typography */
-  --font-heading: 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'Karla', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Cormorant Garamond', 'Hind Siliguri', Georgia, serif;
+  --font-body: 'Karla', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Layout & Spacing */
   --bb-container-max: 1360px;

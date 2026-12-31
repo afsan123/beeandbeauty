@@ -5,6 +5,7 @@ import type { Product, Category, Shade } from '../../data/types.ts';
 import { generateSlug } from '../../lib/slug.ts';
 import { formatPrice } from '../../lib/formatters.ts';
 import { ImageUploadField } from './ImageUploadField.tsx';
+import { stockToSave } from '../../lib/stockEdit.ts';
 
 interface CreateProductModalProps {
   isOpen: boolean;
@@ -208,7 +209,7 @@ export function CreateProductModal({
       isUnder499: Number(price) <= 499,
       brandName: brandName.trim(),
       size: size.trim(),
-      stockQuantity: stockQuantity === '' ? undefined : stockQuantity,
+      stockQuantity: stockToSave(initialProduct?.stockQuantity, stockQuantity),
       details: {
         netWeight,
         shelfLife,
