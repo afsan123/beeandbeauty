@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test 'lib/__tests__/**/*.test.ts'"
+    "test": "node --experimental-strip-types --test 'lib/__tests__/**/*.test.ts'",
+    "test:db": "bash scripts/with-local-supabase.sh node --experimental-strip-types --test --test-concurrency=1 'supabase/tests/**/*.test.ts'",
+    "dev:local": "bash scripts/with-local-supabase.sh next dev",
+    "build:local": "bash scripts/with-local-supabase.sh next build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "supabase": "3.8.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   },
