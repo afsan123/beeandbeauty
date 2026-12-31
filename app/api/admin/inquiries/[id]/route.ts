@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server.js';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import { updateInquiryStatus } from '../../../../../lib/services/inquiryService.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -28,10 +29,10 @@ export async function PATCH(request: Request, { params }: Params) {
       inquiry: updated,
       message: 'Inquiry status updated.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating inquiry.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error updating inquiry.') },
+      { status: errorStatus(error) }
     );
   }
 }

@@ -7,10 +7,10 @@ import {
   parseProductJson,
   getSampleCsvTemplate,
   getSampleJsonTemplate,
-  type ParsedProductRow,
   type ParseResult,
 } from '../../lib/productBulkParser.ts';
 import { formatPrice } from '../../lib/formatters.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface BulkProductUploadModalProps {
   isOpen: boolean;
@@ -170,8 +170,8 @@ export function BulkProductUploadModal({
         onClose();
         handleReset();
       }, 1600);
-    } catch (err: any) {
-      setImportErrorMsg(err.message || 'Error occurred while executing bulk upload.');
+    } catch (err: unknown) {
+      setImportErrorMsg(errorMessage(err, 'Error occurred while executing bulk upload.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -625,7 +625,7 @@ export function BulkProductUploadModal({
                                 </span>
                               )}
                               <span className="text-[10px] text-stone-400">
-                                {row.product?.details?.netWeight || '50g'}
+                                {row.product?.size || row.product?.details?.netWeight || '—'}
                               </span>
                             </div>
                           </td>

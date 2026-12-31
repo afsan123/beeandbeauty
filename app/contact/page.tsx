@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Clock, CheckCircle2, Send, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Clock, CheckCircle2, Send, MessageCircle } from 'lucide-react';
 
 interface ContactFormData {
   fullName: string;
@@ -193,12 +193,12 @@ export default function ContactPage() {
                   &bull; Facebook
                 </a>
                 <a
-                  href="https://www.instagram.com/beeyoubebeauty/"
+                  href="https://www.instagram.com/beeandbeauty.online/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#666666] hover:text-[#C2188B]"
                 >
-                  &bull; Instagram (@beeyoubebeauty)
+                  &bull; Instagram (@beeandbeauty.online)
                 </a>
                 <a
                   href="https://www.tiktok.com/@beeandbeauty.online"
@@ -207,14 +207,6 @@ export default function ContactPage() {
                   className="text-[#666666] hover:text-[#2C2C2C]"
                 >
                   &bull; TikTok (@beeandbeauty.online)
-                </a>
-                <a
-                  href="https://www.threads.net/@beeyoubebeauty"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#666666] hover:text-[#6A1B6D]"
-                >
-                  &bull; Threads (@beeyoubebeauty)
                 </a>
               </div>
             </div>

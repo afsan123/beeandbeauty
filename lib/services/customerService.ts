@@ -1,6 +1,7 @@
 import { getAllOrders, type StoredOrder } from './orderService.ts';
 import { getAllInquiries, type StoredInquiry } from './inquiryService.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
+import { toServiceError } from './serviceError.ts';
 
 export interface CustomerProfile {
   id: string; // phone or email
@@ -19,26 +20,21 @@ export interface CustomerProfile {
   notes?: string;
 }
 
-// In-memory notes store fallback
-const customerNotesCache = new Map<string, string>();
+async function getCustomerNotes(): Promise<Map<string, string>> {
+  const { data, error } = await supabaseAdmin.from('customer_notes').select('*');
+  if (error) throw toServiceError(error, 'Loading customer notes');
+  return new Map(data.map((row) => [row.customer_phone as string, row.notes as string]));
+}
 
-export async function getAllCustomers(): Promise<CustomerProfile[]> {
-  const [orders, inquiries] = await Promise.all([
-    getAllOrders(),
-    getAllInquiries(),
+export async function getAllCustomers(loaded?: {
+  orders: StoredOrder[];
+  inquiries: StoredInquiry[];
+}): Promise<CustomerProfile[]> {
+  const [orders, inquiries, notes] = await Promise.all([
+    loaded?.orders ?? getAllOrders(),
+    loaded?.inquiries ?? getAllInquiries(),
+    getCustomerNotes(),
   ]);
-
-  // Try fetching remote customer notes
-  try {
-    const { data } = await supabaseAdmin.from('customer_notes').select('*');
-    if (data) {
-      data.forEach((row) => {
-        customerNotesCache.set(row.customer_phone, row.notes);
-      });
-    }
-  } catch {
-    // Fallback to cache
-  }
 
   // Aggregate by phone number (canonical customer ID in Bangladesh)
   const customersMap = new Map<string, CustomerProfile>();
@@ -59,17 +55,17 @@ export async function getAllCustomers(): Promise<CustomerProfile[]> {
         district: order.district,
         streetAddress: order.streetAddress,
         deliveryZone: order.deliveryZone,
-        totalSpent: order.paymentStatus === 'paid' || order.orderStatus !== 'cancelled' ? order.totalAmount : 0,
+        totalSpent: order.orderStatus !== 'cancelled' ? order.totalAmount : 0,
         totalOrders: 1,
         lastOrderDate: orderDate,
         tier: 'New Customer',
         orders: [order],
         inquiries: [],
-        notes: customerNotesCache.get(order.customerPhone) || '',
+        notes: notes.get(order.customerPhone) || '',
       });
     } else {
       existing.totalOrders += 1;
-      if (order.paymentStatus === 'paid' || order.orderStatus !== 'cancelled') {
+      if (order.orderStatus !== 'cancelled') {
         existing.totalSpent += order.totalAmount;
       }
       if (new Date(orderDate) > new Date(existing.lastOrderDate)) {
@@ -129,15 +125,10 @@ export async function getCustomerById(id: string): Promise<CustomerProfile | nul
 }
 
 export async function updateCustomerNotes(phone: string, notes: string): Promise<void> {
-  customerNotesCache.set(phone, notes);
-
-  try {
-    await supabaseAdmin.from('customer_notes').upsert({
-      customer_phone: phone,
-      notes,
-      updated_at: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.error('Remote customer notes update fallback to memory:', err);
-  }
+  const { error } = await supabaseAdmin.from('customer_notes').upsert({
+    customer_phone: phone,
+    notes: notes.slice(0, 2000),
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw toServiceError(error, 'Saving the note');
 }

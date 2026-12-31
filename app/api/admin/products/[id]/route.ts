@@ -1,5 +1,6 @@
+import { isAdminGuardResponse, requireAdmin } from '../../../../../lib/security/requireAdmin.ts';
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import {
   getProductById,
@@ -47,9 +48,9 @@ export async function PUT(
       product: updated,
       message: 'Product updated successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating product.' },
+      { error: errorMessage(error, 'Error updating product.') },
       { status: errorStatus(error) }
     );
   }
@@ -59,10 +60,8 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getCurrentAdminUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized executive access.' }, { status: 401 });
-  }
+  const guard = await requireAdmin(_request, { role: 'superadmin' });
+  if (isAdminGuardResponse(guard)) return guard.response;
 
   const { id } = await context.params;
   try {
@@ -75,9 +74,9 @@ export async function DELETE(
       success: true,
       message: 'Product deleted successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error deleting product.' },
+      { error: errorMessage(error, 'Error deleting product.') },
       { status: errorStatus(error) }
     );
   }

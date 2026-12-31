@@ -5,20 +5,25 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 import { CartItem } from '../../data/types';
+import { lineProblemMessage, type QuoteLine } from '../../lib/quote';
 import { Price } from '../ui/Price';
 import { QuantityStepper } from '../ui/QuantityStepper';
 
 export interface CartLineItemProps {
   item: CartItem;
+  /** The server's view of this line; its price replaces the one saved in the browser. */
+  line?: QuoteLine;
   onUpdateQuantity: (id: string, quantity: number) => void;
   onRemove: (id: string) => void;
 }
 
 export function CartLineItem({
   item,
+  line,
   onUpdateQuantity,
   onRemove,
 }: CartLineItemProps) {
+  const unitPrice = line?.unitPrice ?? item.price;
   return (
     <div className="flex gap-3 py-3.5 border-b border-neutral-100 last:border-b-0 items-start">
       {/* Product Image */}
@@ -69,12 +74,18 @@ export function CartLineItem({
           )}
         </div>
 
+        {line?.problem && (
+          <p role="alert" className="text-[11px] font-semibold text-[#C53030] mt-1">
+            {lineProblemMessage(line.problem)}
+          </p>
+        )}
+
         {/* Pricing & Quantity Stepper */}
         <div className="flex items-center justify-between gap-2 mt-2">
           <Price
-            price={item.price * item.quantity}
+            price={unitPrice * item.quantity}
             compareAtPrice={
-              item.compareAtPrice ? item.compareAtPrice * item.quantity : undefined
+              item.compareAtPrice && item.compareAtPrice > unitPrice ? item.compareAtPrice * item.quantity : undefined
             }
             size="sm"
           />

@@ -1,175 +1,86 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { BannerSlide } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
-import { LAUNCH_BANNERS } from '../data/launchCatalog.ts';
+import { toServiceError } from './serviceError.ts';
 import { revalidateStoreBanners } from './revalidateStore.ts';
 
 export type { BannerSlide };
 
-const DEFAULT_BANNERS: BannerSlide[] = LAUNCH_BANNERS;
-
-let inMemoryBanners: BannerSlide[] = [];
-let isBannersLoaded = false;
-
-export function clearBannerCache(): void {
-  inMemoryBanners = [];
-  isBannersLoaded = false;
+function mapBannerRow(row: DbRow): BannerSlide {
+  const mediaUrl = row.media_url || row.image_url || undefined;
+  return {
+    id: row.id,
+    tagline: row.tagline || '',
+    title: row.title,
+    subtitle: row.subtitle || '',
+    ctaText: row.cta_text,
+    ctaHref: row.cta_href,
+    secondaryCtaText: row.secondary_cta_text,
+    secondaryCtaHref: row.secondary_cta_href,
+    bgColor: row.bg_color || 'from-[#4A104C] via-[#6A1B6D] to-[#360C38]',
+    accentColor: row.accent_color || '#D4AF37',
+    imageUrl: mediaUrl,
+    mediaType: row.media_type && row.media_type !== 'none' ? row.media_type : mediaUrl ? 'image' : 'none',
+    mediaUrl,
+    overlayOpacity: typeof row.overlay_opacity === 'number' ? row.overlay_opacity : 50,
+    bannerType: row.banner_type || 'hero',
+    isActive: row.is_active !== false,
+    sortOrder: row.sort_order || 0,
+  };
 }
 
-export async function fetchRemoteBanners(): Promise<void> {
-  try {
-    const { data, error } = await supabaseAdmin
-      .from('banners')
-      .select('*')
-      .order('sort_order', { ascending: true });
-
-    if (!error && data && data.length > 0) {
-      inMemoryBanners = data.map((row) => ({
-        id: row.id,
-        tagline: row.tagline || '',
-        title: row.title,
-        subtitle: row.subtitle || '',
-        ctaText: row.cta_text,
-        ctaHref: row.cta_href,
-        secondaryCtaText: row.secondary_cta_text,
-        secondaryCtaHref: row.secondary_cta_href,
-        bgColor: row.bg_color || 'from-[#4A104C] via-[#6A1B6D] to-[#360C38]',
-        accentColor: row.accent_color || '#D4AF37',
-        imageUrl: row.media_url || row.image_url,
-        mediaType: row.media_type || (row.media_url?.endsWith('.mp4') || row.media_url?.endsWith('.webm') ? 'video' : row.media_url?.endsWith('.gif') ? 'gif' : (row.media_url || row.image_url) ? 'image' : 'none'),
-        mediaUrl: row.media_url || row.image_url,
-        overlayOpacity: typeof row.overlay_opacity === 'number' ? row.overlay_opacity : 50,
-        bannerType: row.banner_type || 'hero',
-        isActive: row.is_active !== false,
-        sortOrder: row.sort_order || 0,
-      }));
-      isBannersLoaded = true;
-    }
-  } catch {
-    // Fallback to in-memory
-  }
+function toRow(banner: Partial<BannerSlide>): Record<string, unknown> {
+  const mediaUrl = banner.mediaUrl ?? banner.imageUrl;
+  return {
+    tagline: banner.tagline,
+    title: banner.title,
+    subtitle: banner.subtitle,
+    cta_text: banner.ctaText,
+    cta_href: banner.ctaHref,
+    secondary_cta_text: banner.secondaryCtaText,
+    secondary_cta_href: banner.secondaryCtaHref,
+    bg_color: banner.bgColor,
+    accent_color: banner.accentColor,
+    image_url: mediaUrl,
+    media_url: mediaUrl,
+    media_type: banner.mediaType,
+    overlay_opacity: banner.overlayOpacity,
+    banner_type: banner.bannerType,
+    is_active: banner.isActive,
+    sort_order: banner.sortOrder,
+  };
 }
 
-export async function getAllBanners(forceRefresh = false): Promise<BannerSlide[]> {
-  if (!isBannersLoaded || forceRefresh) {
-    await fetchRemoteBanners();
-  }
-  const source = inMemoryBanners.length > 0 ? inMemoryBanners : DEFAULT_BANNERS;
-  return [...source].sort((a, b) => a.sortOrder - b.sortOrder);
+export async function getAllBanners(): Promise<BannerSlide[]> {
+  const { data, error } = await supabaseAdmin.from('banners').select('*').order('sort_order', { ascending: true });
+  if (error) throw toServiceError(error, 'Loading banners');
+  return data.map(mapBannerRow);
 }
 
-export async function getActiveBanners(
-  type?: 'hero' | 'promo' | 'announcement',
-  forceRefresh = false
-): Promise<BannerSlide[]> {
-  const all = await getAllBanners(forceRefresh);
+export async function getActiveBanners(type?: 'hero' | 'promo' | 'announcement'): Promise<BannerSlide[]> {
+  const all = await getAllBanners();
   return all.filter((b) => b.isActive && (!type || b.bannerType === type));
 }
 
-export async function createBanner(input: Omit<BannerSlide, 'id'> & { id?: string }): Promise<BannerSlide> {
-  const id = input.id || `banner-${Date.now()}`;
-  const newBanner: BannerSlide = {
-    ...input,
-    id,
-    isActive: input.isActive !== false,
-    sortOrder: input.sortOrder || inMemoryBanners.length + 1,
-  };
-
-  const existingIdx = inMemoryBanners.findIndex((b) => b.id === newBanner.id);
-  if (existingIdx !== -1) {
-    inMemoryBanners[existingIdx] = newBanner;
-  } else {
-    inMemoryBanners.push(newBanner);
-  }
-
-  try {
-    await supabaseAdmin.from('banners').insert({
-      id: newBanner.id,
-      tagline: newBanner.tagline,
-      title: newBanner.title,
-      subtitle: newBanner.subtitle,
-      cta_text: newBanner.ctaText,
-      cta_href: newBanner.ctaHref,
-      secondary_cta_text: newBanner.secondaryCtaText,
-      secondary_cta_href: newBanner.secondaryCtaHref,
-      bg_color: newBanner.bgColor,
-      accent_color: newBanner.accentColor,
-      image_url: newBanner.mediaUrl || newBanner.imageUrl,
-      media_url: newBanner.mediaUrl || newBanner.imageUrl,
-      media_type: newBanner.mediaType || 'none',
-      overlay_opacity: newBanner.overlayOpacity ?? 50,
-      banner_type: newBanner.bannerType,
-      is_active: newBanner.isActive,
-      sort_order: newBanner.sortOrder,
-    });
-  } catch (err) {
-    console.error('Remote banner insert fallback to memory:', err);
-  }
-
-  // Revalidate routes and broadcast
-  revalidateStoreBanners(newBanner.id, 'created');
-
-  return newBanner;
+export async function createBanner(input: Omit<BannerSlide, 'id'>): Promise<BannerSlide> {
+  const { data, error } = await supabaseAdmin.from('banners').insert(toRow(input)).select().single();
+  if (error) throw toServiceError(error, 'Saving the banner');
+  revalidateStoreBanners(data.id, 'created');
+  return mapBannerRow(data);
 }
 
-export async function updateBanner(
-  id: string,
-  updates: Partial<BannerSlide>
-): Promise<BannerSlide | null> {
-  const index = inMemoryBanners.findIndex((b) => b.id === id);
-  if (index === -1) return null;
-
-  const updated: BannerSlide = {
-    ...inMemoryBanners[index],
-    ...updates,
-  };
-  inMemoryBanners[index] = updated;
-
-  try {
-    await supabaseAdmin
-      .from('banners')
-      .update({
-        tagline: updated.tagline,
-        title: updated.title,
-        subtitle: updated.subtitle,
-        cta_text: updated.ctaText,
-        cta_href: updated.ctaHref,
-        secondary_cta_text: updated.secondaryCtaText,
-        secondary_cta_href: updated.secondaryCtaHref,
-        bg_color: updated.bgColor,
-        accent_color: updated.accentColor,
-        image_url: updated.mediaUrl || updated.imageUrl,
-        media_url: updated.mediaUrl || updated.imageUrl,
-        media_type: updated.mediaType || 'none',
-        overlay_opacity: updated.overlayOpacity ?? 50,
-        banner_type: updated.bannerType,
-        is_active: updated.isActive,
-        sort_order: updated.sortOrder,
-      })
-      .eq('id', id);
-  } catch (err) {
-    console.error('Remote banner update fallback to memory:', err);
-  }
-
-  // Revalidate routes and broadcast
+export async function updateBanner(id: string, updates: Partial<BannerSlide>): Promise<BannerSlide | null> {
+  const { data, error } = await supabaseAdmin.from('banners').update(toRow(updates)).eq('id', id).select().maybeSingle();
+  if (error) throw toServiceError(error, 'Updating the banner');
+  if (!data) return null;
   revalidateStoreBanners(id, 'updated');
-
-  return updated;
+  return mapBannerRow(data);
 }
 
 export async function deleteBanner(id: string): Promise<boolean> {
-  const index = inMemoryBanners.findIndex((b) => b.id === id);
-  if (index === -1) return false;
-
-  inMemoryBanners.splice(index, 1);
-
-  try {
-    await supabaseAdmin.from('banners').delete().eq('id', id);
-  } catch (err) {
-    console.error('Remote banner delete fallback to memory:', err);
-  }
-
-  // Revalidate routes and broadcast
+  const { data, error } = await supabaseAdmin.from('banners').delete().eq('id', id).select('id');
+  if (error) throw toServiceError(error, 'Deleting the banner');
+  if (data.length === 0) return false;
   revalidateStoreBanners(id, 'deleted');
-
   return true;
 }

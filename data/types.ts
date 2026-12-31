@@ -25,13 +25,20 @@ export interface Product {
   description: string;
   howToUse: string;
   ingredients: string;
+  /** Only what the team entered; nothing is filled in for them. */
   details: {
-    netWeight: string;
-    shelfLife: string;
-    origin: string;
-    finish: string;
-    formulation: string;
+    netWeight?: string;
+    shelfLife?: string;
+    origin?: string;
+    finish?: string;
+    formulation?: string;
   };
+  brandName?: string;
+  brandSlug?: string;
+  size?: string;
+  stockQuantity?: number;
+  /** The team's own on/off switch; `inStock` also needs stock. */
+  onSale?: boolean;
   price: number; // in BDT (৳)
   compareAtPrice?: number; // original price before discount
   rating: number; // e.g. 4.8

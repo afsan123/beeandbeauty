@@ -1,5 +1,8 @@
+import { enforceRateLimit } from '../../../lib/security/sharedRateLimit.ts';
 import { NextRequest, NextResponse } from 'next/server';
-import { getReviews, createReview, CreateReviewPayload } from '../../../lib/services/reviewService';
+import { getReviews, createReview } from '../../../lib/services/reviewService';
+import { errorStatus } from '../../../lib/services/serviceError.ts';
+import { getCurrentCustomer } from '../../../lib/supabase/server.ts';
 
 export async function GET(req: NextRequest) {
   try {
@@ -34,8 +37,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { checkRateLimit, getClientIp, rateLimitResponse } = await import('../../../lib/security/rateLimit.ts');
-  const limit = checkRateLimit(`reviews:${getClientIp(req)}`, 8, 15 * 60 * 1000);
+  const { getClientIp, rateLimitResponse } = await import('../../../lib/security/rateLimit.ts');
+  const limit = await enforceRateLimit(`reviews:${getClientIp(req)}`, 8, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(rateLimitResponse(limit.retryAfterSeconds), {
       status: 429,
@@ -44,19 +47,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body: CreateReviewPayload = await req.json();
-
-    if (!body.productId) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Field "productId" is required.',
-        },
-        { status: 400 }
-      );
-    }
-
-    const review = await createReview(body);
+    const body = await req.json().catch(() => null);
+    const customer = await getCurrentCustomer();
+    const review = await createReview(body, customer?.id);
     return NextResponse.json(
       {
         success: true,
@@ -71,7 +64,7 @@ export async function POST(req: NextRequest) {
         success: false,
         error: message,
       },
-      { status: 400 }
+      { status: errorStatus(err) }
     );
   }
 }

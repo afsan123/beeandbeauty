@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { StudioTutorial } from '../../lib/services/studioService';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateTutorialModalProps {
   isOpen: boolean;
@@ -117,8 +118,8 @@ export function CreateTutorialModal({
 
       onSaved(data.tutorial);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error saving tutorial.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error saving tutorial.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -4,6 +4,7 @@ import {
   getAllTutorials,
   createTutorial,
 } from '../../../../../lib/services/studioService.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,10 +15,10 @@ export async function GET() {
   try {
     const tutorials = await getAllTutorials();
     return NextResponse.json({ tutorials });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching studio tutorials.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching studio tutorials.') },
+      { status: errorStatus(error) }
     );
   }
 }
@@ -43,10 +44,10 @@ export async function POST(request: Request) {
       tutorial: created,
       message: 'Tutorial created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating tutorial.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error creating tutorial.') },
+      { status: errorStatus(error) }
     );
   }
 }

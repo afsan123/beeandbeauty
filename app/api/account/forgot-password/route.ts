@@ -1,6 +1,7 @@
+import { enforceRateLimit } from '../../../../lib/security/sharedRateLimit.ts';
 import { NextResponse } from 'next/server.js';
 import { requestPasswordReset } from '../../../../lib/services/customerAccount.ts';
-import { checkRateLimit, getClientIp, rateLimitResponse } from '../../../../lib/security/rateLimit.ts';
+import { getClientIp, rateLimitResponse } from '../../../../lib/security/rateLimit.ts';
 import { createServerSupabaseClient } from '../../../../lib/supabase/server.ts';
 
 const GENERIC_OK = {
@@ -10,7 +11,7 @@ const GENERIC_OK = {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`account-forgot:${ip}`, 5, 15 * 60 * 1000);
+  const limit = await enforceRateLimit(`account-forgot:${ip}`, 5, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(rateLimitResponse(limit.retryAfterSeconds), { status: 429 });
   }
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
   }
 
-  const perEmail = checkRateLimit(`account-forgot-email:${email}`, 3, 60 * 60 * 1000);
+  const perEmail = await enforceRateLimit(`account-forgot-email:${email}`, 3, 60 * 60 * 1000);
   if (!perEmail.ok) {
     // Same response as success so the endpoint cannot be used to probe accounts.
     return NextResponse.json(GENERIC_OK);

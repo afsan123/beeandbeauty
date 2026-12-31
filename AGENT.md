@@ -61,11 +61,11 @@ Google Fonts are imported in `app/layout.tsx` and configured via CSS variables:
 
 ## 3. Technology Stack & Environment
 
-- **Framework**: Next.js `16.4.0` (App Router, Turbopack enabled, Partial Prerendering & Cache Components).
+- **Framework**: Next.js `16.5.3` (App Router, Turbopack enabled, Partial Prerendering & Cache Components).
 - **React**: `19.3.0` (Server Components by default; `'use client'` only where interactivity is required).
 - **TypeScript**: Strict type validation across all modules.
 - **Styling**: Tailwind CSS v4 + custom CSS custom properties in `styles/tokens.css`.
-- **Database**: Remote Supabase PostgreSQL with automated in-memory dual-layer resilience.
+- **Database**: Remote Supabase PostgreSQL. Failed writes are reported, never kept in memory.
 - **Icons**: `lucide-react` (feather-style crisp stroke icons).
 - **Testing**: Node Native Test Runner (`node --experimental-strip-types --test 'lib/__tests__/**/*.test.ts'`).
 - **Package Manager**: npm.
@@ -208,13 +208,10 @@ beeandbeauty/
 ## 5. Business Logic & Market Specifications (Bangladesh)
 
 ### Delivery SLAs & Shipping Rules
-- **Free Shipping Threshold**: Orders equal to or exceeding **৳2,500** qualify for free delivery nationwide.
-- **Inside Dhaka**:
-  - Delivery Target: **24 Hours** (Express courier dispatch).
-  - Standard Charge: **৳70** (when cart < ৳2,500).
-- **Outside Dhaka (Nationwide)**:
-  - Delivery Target: **48 Hours** (via Steadfast & Pathao courier networks).
-  - Standard Charge: **৳130** (when cart < ৳2,500).
+- Fees, the free-delivery threshold and wallet numbers live in the `store_settings` table and are edited at `/admin/settings` (superadmin). Never write them in code.
+- **Inside Dhaka**: 24-hour delivery target, `৳70`, cash on delivery.
+- **Outside Dhaka**: 48-hour delivery target via Steadfast / Pathao, `৳120`, delivery charge paid in advance.
+- No free-delivery threshold is set until the owner confirms one.
 - **Courier Logistics**: Primarily Steadfast Courier and Pathao Logistics.
 
 ### Payment Gateways & Flow

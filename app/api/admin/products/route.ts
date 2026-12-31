@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import {
   getAllCatalogProducts,
   createCatalogProduct,
+  getProductById,
+  updateCatalogProduct,
 } from '../../../../lib/services/productService.ts';
-import { updateProductInventory } from '../../../../lib/services/inventoryService.ts';
+import { setStock } from '../../../../lib/services/inventoryService.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,11 +16,11 @@ export async function GET() {
   }
 
   try {
-    const products = await getAllCatalogProducts(true);
+    const products = await getAllCatalogProducts();
     return NextResponse.json({ products });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching catalog products.' },
+      { error: errorMessage(error, 'Error fetching catalog products.') },
       { status: errorStatus(error) }
     );
   }
@@ -45,9 +47,9 @@ export async function POST(request: Request) {
       product: created,
       message: 'Product created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating product.' },
+      { error: errorMessage(error, 'Error creating product.') },
       { status: errorStatus(error) }
     );
   }
@@ -65,15 +67,26 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Product ID is required.' }, { status: 400 });
     }
 
-    const updated = await updateProductInventory(body);
+    const { productId, stockQuantity, shadesStock, inStock } = body;
+    if (stockQuantity !== undefined || shadesStock) {
+      await setStock(productId, stockQuantity, shadesStock);
+    }
+    const updated =
+      typeof inStock === 'boolean'
+        ? await updateCatalogProduct(productId, { inStock })
+        : await getProductById(productId);
+    if (!updated) {
+      return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+    }
+
     return NextResponse.json({
       success: true,
       product: updated,
       message: 'Product inventory updated.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating product inventory.' },
+      { error: errorMessage(error, 'Error updating product inventory.') },
       { status: errorStatus(error) }
     );
   }

@@ -2,15 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert';
 import {
   addLineItem,
-  applyCoupon,
-  calculateCartTotals,
-  calculateFreeShippingProgress,
   calculateItemCount,
-  calculateShippingFee,
   calculateSubtotal,
-  FREE_SHIPPING_THRESHOLD,
   removeLineItem,
-  STANDARD_SHIPPING_FEE,
   updateLineItemQuantity,
 } from '../cart.ts';
 import type { CartItem } from '../../data/types.ts';
@@ -47,58 +41,6 @@ test('calculateSubtotal sums up item prices multiplied by quantity', () => {
 
 test('calculateItemCount sums total unit count', () => {
   assert.strictEqual(calculateItemCount(mockItems), 3);
-});
-
-test('calculateFreeShippingProgress computes threshold progression', () => {
-  // Subtotal 1700 >= 1499 threshold
-  const unlockedProgress = calculateFreeShippingProgress(1700);
-  assert.strictEqual(unlockedProgress.isUnlocked, true);
-  assert.strictEqual(unlockedProgress.remaining, 0);
-  assert.strictEqual(unlockedProgress.percent, 100);
-
-  // Subtotal 1000 < 1499
-  const partialProgress = calculateFreeShippingProgress(1000);
-  assert.strictEqual(partialProgress.isUnlocked, false);
-  assert.strictEqual(partialProgress.remaining, 499);
-  assert.strictEqual(partialProgress.percent, 67);
-});
-
-test('calculateShippingFee handles free shipping and standard fee', () => {
-  assert.strictEqual(calculateShippingFee(0), 0);
-  assert.strictEqual(calculateShippingFee(1000), STANDARD_SHIPPING_FEE);
-  assert.strictEqual(calculateShippingFee(FREE_SHIPPING_THRESHOLD), 0);
-  assert.strictEqual(calculateShippingFee(2500), 0);
-});
-
-test('applyCoupon validates codes and computes discounts', () => {
-  // BEEFIRST: 10%
-  const res1 = applyCoupon(1000, 'BEEFIRST');
-  assert.strictEqual(res1.isValid, true);
-  assert.strictEqual(res1.discountAmount, 100);
-
-  // BEE700: requires 2999
-  const res2Fail = applyCoupon(2000, 'BEE700');
-  assert.strictEqual(res2Fail.isValid, false);
-  assert.strictEqual(res2Fail.discountAmount, 0);
-
-  const res2Success = applyCoupon(3500, 'BEE700');
-  assert.strictEqual(res2Success.isValid, true);
-  assert.strictEqual(res2Success.discountAmount, 700);
-
-  // Invalid code
-  const resInvalid = applyCoupon(1000, 'RANDOMCODE');
-  assert.strictEqual(resInvalid.isValid, false);
-  assert.strictEqual(resInvalid.discountAmount, 0);
-});
-
-test('calculateCartTotals computes full breakdown', () => {
-  // Items subtotal: 1700 (free shipping unlocked)
-  const totals = calculateCartTotals(mockItems, 'BEEFIRST');
-  assert.strictEqual(totals.subtotal, 1700);
-  assert.strictEqual(totals.shippingFee, 0);
-  assert.strictEqual(totals.discount, 170); // 10% of 1700
-  assert.strictEqual(totals.total, 1530); // 1700 - 170
-  assert.strictEqual(totals.appliedCoupon, 'BEEFIRST');
 });
 
 test('addLineItem adds new items and increments existing ones', () => {

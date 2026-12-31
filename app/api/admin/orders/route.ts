@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server.js';
 import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import { getAllOrders } from '../../../../lib/services/orderService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET(request: Request) {
   const user = await getCurrentAdminUser();
@@ -23,10 +24,10 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json({ orders });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching orders.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching orders.') },
+      { status: errorStatus(error) }
     );
   }
 }

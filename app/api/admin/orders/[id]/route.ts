@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../../lib/services/serviceError.ts';
+import { revalidateTag } from 'next/cache.js';
+import { STORE_TAGS } from '../../../../../lib/cache/tags.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import {
   getOrderById,
+  markAdvanceReceived,
   updateOrderStatus,
   updatePaymentStatus,
 } from '../../../../../lib/services/orderService.ts';
@@ -36,23 +39,28 @@ export async function PATCH(request: Request, { params }: Params) {
 
   try {
     const body = await request.json();
-    const { status, paymentStatus, courierTrackingCode } = body;
+    const { status, paymentStatus, courierTrackingCode, advanceReceived } = body;
 
     let updated = await getOrderById(id);
     if (!updated) {
       return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
     }
 
-    if (status !== undefined || courierTrackingCode !== undefined) {
-      updated = await updateOrderStatus(
-        id,
-        status !== undefined ? status : updated.orderStatus,
-        courierTrackingCode
-      );
+    // Payment first: a cancelled order accepts no further changes.
+    if (paymentStatus !== undefined && paymentStatus !== updated.paymentStatus) {
+      updated = await updatePaymentStatus(id, paymentStatus);
+    }
+    if (advanceReceived === true) {
+      updated = await markAdvanceReceived(id);
     }
 
-    if (paymentStatus !== undefined && updated) {
-      updated = await updatePaymentStatus(id, paymentStatus);
+    const nextStatus = status ?? updated!.orderStatus;
+    const trackingChanged =
+      courierTrackingCode !== undefined && courierTrackingCode !== (updated!.courierTrackingCode ?? '');
+    if (nextStatus !== updated!.orderStatus || trackingChanged) {
+      updated = await updateOrderStatus(id, nextStatus, courierTrackingCode);
+      // Cancelling returns stock, which the storefront shows.
+      if (nextStatus === 'cancelled') revalidateTag(STORE_TAGS.products, { expire: 0 });
     }
 
     return NextResponse.json({
@@ -60,9 +68,9 @@ export async function PATCH(request: Request, { params }: Params) {
       order: updated,
       message: 'Order updated successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating order.' },
+      { error: errorMessage(error, 'Error updating order.') },
       { status: errorStatus(error) }
     );
   }

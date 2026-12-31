@@ -29,6 +29,7 @@ export function ProductReviewsSection({
   const [averageRating, setAverageRating] = useState<number>(0);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Form state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -46,13 +47,13 @@ export function ProductReviewsSection({
       try {
         const res = await fetch(`/api/reviews?productId=${productId}`);
         const data = await res.json();
-        if (data.success) {
-          setReviews(data.reviews || []);
-          setAverageRating(Number(data.averageRating) || 0);
-          setTotalCount(data.totalCount || 0);
-        }
+        if (!res.ok || !data.success) throw new Error(data.error);
+        setLoadFailed(false);
+        setReviews(data.reviews || []);
+        setAverageRating(Number(data.averageRating) || 0);
+        setTotalCount(data.totalCount || 0);
       } catch {
-        // Fallback
+        setLoadFailed(true);
       } finally {
         setIsLoading(false);
       }
@@ -85,8 +86,6 @@ export function ProductReviewsSection({
         throw new Error(data.error || 'Failed to submit review.');
       }
 
-      setReviews((prev) => [data.review, ...prev]);
-      setTotalCount((prev) => prev + 1);
       setSubmitSuccess(true);
       setComment('');
       setAuthorName('');
@@ -135,6 +134,8 @@ export function ProductReviewsSection({
               </span>
             </div>
           </div>
+        ) : loadFailed ? (
+          <p className="text-sm text-neutral-600">Reviews could not be loaded. Please refresh the page.</p>
         ) : (
           <p className="text-sm text-neutral-600">
             No reviews yet. Be the first to share your experience.
@@ -151,7 +152,7 @@ export function ProductReviewsSection({
 
           {submitSuccess ? (
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-[2px]">
-              Thank you! Your verified review has been published.
+              Thank you! Your review will appear once our team approves it.
             </div>
           ) : (
             <>
@@ -233,7 +234,7 @@ export function ProductReviewsSection({
                 disabled={isSubmitting}
                 className="bg-[#6A1B6D] hover:bg-[#521354] disabled:bg-neutral-400 text-white text-xs font-bold uppercase tracking-wider py-2.5 px-6 rounded-[2px] transition-colors cursor-pointer"
               >
-                {isSubmitting ? 'Publishing Review...' : 'Submit Verified Review'}
+                {isSubmitting ? 'Sending Review...' : 'Submit Review'}
               </button>
             </>
           )}

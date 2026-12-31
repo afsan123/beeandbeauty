@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import { bulkCreateCatalogProducts } from '../../../../../lib/services/productService.ts';
 
@@ -28,9 +28,9 @@ export async function POST(request: Request) {
       errors: result.errors,
       message: `Successfully processed bulk upload of ${result.count} products.`,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error executing bulk product upload.' },
+      { error: errorMessage(error, 'Error executing bulk product upload.') },
       { status: errorStatus(error) }
     );
   }

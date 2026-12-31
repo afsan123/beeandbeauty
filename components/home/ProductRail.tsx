@@ -28,12 +28,12 @@ export function ProductRail({
   const displayProducts = products.slice(0, limit);
 
   return (
-    <section className="py-10 md:py-14 bg-white border-b border-[#F0E6DD]/70 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-9 md:py-14 font-sans">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-8">
         {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold uppercase tracking-[0.14em] text-[#6A1B6D] font-serif">
+            <h2 className="text-[clamp(28px,3.4vw,40px)] font-bold leading-tight text-[#6A1B6D] font-serif">
               {title}
             </h2>
             {subtitle && (

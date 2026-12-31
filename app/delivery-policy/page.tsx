@@ -1,8 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { Truck, Clock, ShieldCheck, MapPin, AlertCircle, Phone } from 'lucide-react';
+import { Truck, Clock, Phone } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
+import { getCachedDeliveryTerms } from '../../lib/cache/storefront';
+import { dhakaDelivery, freeDeliverySummary, outsideDelivery } from '../../lib/deliveryText';
 
 export const metadata: Metadata = {
   title: 'Delivery Policy | Bee & Beauty Bangladesh',
@@ -10,7 +12,8 @@ export const metadata: Metadata = {
     'Bee & Beauty delivery timelines, target 24h inside Dhaka and 48h outside Dhaka, courier tracking, and delivery terms in Bangladesh.',
 };
 
-export default function DeliveryPolicyPage() {
+export default async function DeliveryPolicyPage() {
+  const terms = await getCachedDeliveryTerms();
   return (
     <main className="max-w-[1000px] mx-auto px-4 md:px-8 py-8 md:py-14">
       {/* Breadcrumbs */}
@@ -60,7 +63,7 @@ export default function DeliveryPolicyPage() {
             Orders confirmed before 2:00 PM are dispatched same-day for targeted next-day arrival across all Dhaka metropolitan zones including Banani, Gulshan, Dhanmondi, Uttara, Mirpur, and Old Dhaka.
           </p>
           <div className="mt-4 pt-3 border-t border-[#F0E6DD] text-[11px] text-[#6A1B6D] font-semibold">
-            Standard Fee: ৳80 &bull; Complimentary on orders above ৳1,499
+            Delivery fee: {dhakaDelivery(terms)}
           </div>
         </div>
 
@@ -81,7 +84,7 @@ export default function DeliveryPolicyPage() {
             Targeted delivery within 48 to 72 business hours to Chittagong, Sylhet, Rajshahi, Khulna, Barisal, Rangpur, Mymensingh, and all surrounding upazilas via vetted express couriers.
           </p>
           <div className="mt-4 pt-3 border-t border-[#F0E6DD] text-[11px] text-[#C2188B] font-semibold">
-            Standard Fee: ৳130 &bull; Complimentary on orders above ৳1,499
+            Delivery fee: {outsideDelivery(terms)}
           </div>
         </div>
       </div>
@@ -93,7 +96,7 @@ export default function DeliveryPolicyPage() {
             1. Order Confirmation &amp; Processing Workflow
           </h2>
           <p className="mb-2">
-            Once you complete checkout on Bee &amp; Beauty, your order status is set to &ldquo;Processing.&rdquo; For first-time Cash on Delivery orders, our concierge team may place a brief verification call or WhatsApp message to verify the street address and mobile contact number.
+            Once you complete checkout on Bee &amp; Beauty, your order is marked as new. Our team contacts you by phone or WhatsApp to confirm it.
           </p>
           <p>
             Delivery timelines commence from the moment official order verification is confirmed by the merchant, rather than the raw cart checkout timestamp.
@@ -105,7 +108,7 @@ export default function DeliveryPolicyPage() {
             2. Courier Partners &amp; Real-Time Tracking
           </h2>
           <p className="mb-2">
-            Bee &amp; Beauty collaborates with premier logistics partners in Bangladesh (including Steadfast, Pathao Courier, RedX, and Paperfly). When your parcel is handed over to the courier, an automated SMS notification containing a direct tracking consignment link is sent to your registered mobile number.
+            Bee &amp; Beauty collaborates with premier logistics partners in Bangladesh (including Steadfast, Pathao Courier, RedX, and Paperfly). You can follow your order on the Track Order page with your order number and mobile number.
           </p>
           <p>
             You may also check real-time tracking anytime by reaching out to our WhatsApp concierge at{' '}
@@ -123,18 +126,16 @@ export default function DeliveryPolicyPage() {
 
         <section className="bg-white p-6 rounded-[2px] border border-[#F0E6DD]">
           <h2 className="text-base font-bold uppercase tracking-wider text-[#6A1B6D] font-serif mb-3">
-            3. Delivery Charges Structure (Draft)
+            3. Delivery Charges
           </h2>
           <ul className="list-disc pl-5 space-y-1.5 text-[#666666]">
             <li>
-              <strong>Inside Dhaka:</strong> Proposed ৳80 flat delivery fee.
+              <strong>Inside Dhaka:</strong> {dhakaDelivery(terms)}.
             </li>
             <li>
-              <strong>Outside Dhaka:</strong> Proposed ৳130 flat delivery fee.
+              <strong>Outside Dhaka:</strong> {outsideDelivery(terms)}.
             </li>
-            <li>
-              <strong>Free Shipping Threshold:</strong> All retail orders with subtotal exceeding ৳1,499 qualify for 100% complimentary standard delivery across Bangladesh.
-            </li>
+            {freeDeliverySummary(terms) && <li>{freeDeliverySummary(terms)}</li>}
           </ul>
         </section>
 

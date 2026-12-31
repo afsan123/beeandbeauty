@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CreateTutorialModal } from '../../../components/admin/CreateTutorialModal';
 import type { StudioTutorial, StudioBooking } from '../../../lib/services/studioService';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminStudioPage() {
   const [activeTab, setActiveTab] = useState<'tutorials' | 'bookings'>('tutorials');
@@ -29,8 +30,8 @@ export default function AdminStudioPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load tutorials');
       setTutorials(data.tutorials || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error fetching tutorials');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error fetching tutorials'));
     } finally {
       setTutLoading(false);
     }
@@ -43,8 +44,8 @@ export default function AdminStudioPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load bookings');
       setBookings(data.bookings || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error fetching bookings');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error fetching bookings'));
     } finally {
       setBookLoading(false);
     }
@@ -63,8 +64,8 @@ export default function AdminStudioPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete tutorial');
       setTutorials((prev) => prev.filter((t) => t.id !== tut.id));
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -95,8 +96,8 @@ export default function AdminStudioPage() {
       setBookings((prev) =>
         prev.map((b) => (b.id === booking.id ? data.booking : b))
       );
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -110,8 +111,8 @@ export default function AdminStudioPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete booking');
       setBookings((prev) => prev.filter((b) => b.id !== booking.id));
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -416,7 +417,7 @@ export default function AdminStudioPage() {
 
                     {b.notes && (
                       <p className="text-xs text-stone-500 bg-stone-50 p-2.5 rounded-xl border border-stone-100 mt-1 italic">
-                        "{b.notes}"
+                        &ldquo;{b.notes}&rdquo;
                       </p>
                     )}
                   </div>

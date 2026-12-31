@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { BannerSlide } from '../../lib/services/bannerService.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateBannerModalProps {
   isOpen: boolean;
@@ -134,8 +135,8 @@ export function CreateBannerModal({
 
       onSaved(data.banner);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error saving banner.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error saving banner.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -175,7 +176,7 @@ export function CreateBannerModal({
               <label className="block font-bold text-stone-700 mb-1">Banner Type *</label>
               <select
                 value={bannerType}
-                onChange={(e) => setBannerType(e.target.value as any)}
+                onChange={(e) => setBannerType(e.target.value as BannerSlide['bannerType'])}
                 className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs bg-white focus:border-[var(--bb-plum)] outline-none"
               >
                 <option value="hero">Hero Carousel Slide</option>

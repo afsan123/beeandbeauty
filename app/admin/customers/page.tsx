@@ -7,6 +7,7 @@ import { OrderDetailModal } from '../../../components/admin/OrderDetailModal.tsx
 import type { CustomerProfile } from '../../../lib/services/customerService.ts';
 import type { StoredOrder } from '../../../lib/services/orderService.ts';
 import { formatPrice } from '../../../lib/formatters.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<CustomerProfile[]>([]);
@@ -30,8 +31,8 @@ export default function AdminCustomersPage() {
       if (!res.ok) throw new Error('Failed to load customers');
       const data = await res.json();
       setCustomers(data.customers || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading customer ledger.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading customer ledger.'));
     } finally {
       setIsLoading(false);
     }

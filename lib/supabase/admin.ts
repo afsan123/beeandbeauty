@@ -30,6 +30,9 @@ export function getSupabaseAdmin(): SupabaseClient {
   if (url && key) {
     cachedAdmin = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
+      // Caching is decided by 'use cache' and its tags. A second copy in the
+      // fetch cache would outlive an admin edit and even a deployment.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
     });
     return cachedAdmin;
   }

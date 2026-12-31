@@ -4,6 +4,7 @@ import {
   getCustomerById,
   updateCustomerNotes,
 } from '../../../../../lib/services/customerService.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 
 export async function GET(
   _request: Request,
@@ -47,10 +48,10 @@ export async function PATCH(
       customer: updated,
       message: 'Customer notes updated.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating customer notes.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error updating customer notes.') },
+      { status: errorStatus(error) }
     );
   }
 }

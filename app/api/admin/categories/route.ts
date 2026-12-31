@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import {
   getAllCategories,
@@ -13,11 +13,11 @@ export async function GET() {
   }
 
   try {
-    const categories = await getAllCategories(true);
+    const categories = await getAllCategories();
     return NextResponse.json({ categories });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching categories.' },
+      { error: errorMessage(error, 'Error fetching categories.') },
       { status: errorStatus(error) }
     );
   }
@@ -44,9 +44,9 @@ export async function POST(request: Request) {
       category: created,
       message: 'Category created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating category.' },
+      { error: errorMessage(error, 'Error creating category.') },
       { status: errorStatus(error) }
     );
   }

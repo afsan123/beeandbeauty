@@ -1,3 +1,4 @@
+import type { DbRow } from './supabase/row.ts';
 import type { Product, Category, Shade, ProductBadge } from '../data/types.ts';
 import { generateSlug } from './slug.ts';
 
@@ -127,7 +128,7 @@ export function parseShadesString(val: string): Shade[] {
       const hexColor = parts[1] && parts[1].startsWith('#') ? parts[1] : '#B22222';
       const code = parts[2] || String(idx + 1).padStart(2, '0');
       const rawFamily = parts[3]?.toLowerCase();
-      const family: Shade['family'] = ['nude', 'red', 'pink', 'berry', 'brown', 'neutral', 'all'].includes(rawFamily as any)
+      const family: Shade['family'] = ['nude', 'red', 'pink', 'berry', 'brown', 'neutral', 'all'].includes(rawFamily as Shade['family'])
         ? (rawFamily as Shade['family'])
         : 'neutral';
 
@@ -142,7 +143,7 @@ export function parseShadesString(val: string): Shade[] {
     } else {
       // Plain comma-separated or single name
       const subTokens = token.split(',').map((s) => s.trim()).filter(Boolean);
-      subTokens.forEach((subName, subIdx) => {
+      subTokens.forEach((subName) => {
         shades.push({
           id: `shade-${shades.length + 1}`,
           name: subName,
@@ -161,7 +162,7 @@ export function parseShadesString(val: string): Shade[] {
 /**
  * Normalizes boolean values from strings (true/false, yes/no, 1/0).
  */
-function parseBoolean(val: any, defaultVal = false): boolean {
+function parseBoolean(val: unknown, defaultVal = false): boolean {
   if (typeof val === 'boolean') return val;
   if (!val) return defaultVal;
   const s = String(val).trim().toLowerCase();
@@ -173,7 +174,7 @@ function parseBoolean(val: any, defaultVal = false): boolean {
 /**
  * Normalizes price from string, stripping currency symbols like ৳, $, commas.
  */
-function parsePrice(val: any): number | null {
+function parsePrice(val: unknown): number | null {
   if (typeof val === 'number') return isNaN(val) ? null : val;
   if (!val) return null;
   const cleaned = String(val).replace(/[৳$,\s]/g, '');
@@ -272,12 +273,23 @@ export function normalizeProductRow(
   const isKit = parseBoolean(getField('is_kit', 'bundle'));
   const isUnder499 = price !== null && price <= 499;
 
-  // Specifications / Details
-  const netWeight = getField('net_weight', 'netweight', 'weight') || '50g';
-  const shelfLife = getField('shelf_life', 'shelflife', 'expiry') || '24 Months';
-  const origin = getField('origin', 'country_of_origin') || 'Bangladesh';
-  const finish = getField('finish', 'texture_finish') || 'Velvet Matte';
-  const formulation = getField('formulation') || 'Botanical Infused';
+  // Specifications / Details: only what the sheet says
+  const details = Object.fromEntries(
+    Object.entries({
+      netWeight: getField('net_weight', 'netweight', 'weight'),
+      shelfLife: getField('shelf_life', 'shelflife', 'expiry'),
+      origin: getField('origin', 'country_of_origin'),
+      finish: getField('finish', 'texture_finish'),
+      formulation: getField('formulation'),
+    }).filter(([, value]) => value)
+  );
+  const brandName = getField('brand', 'brand_name') || undefined;
+  const size = getField('size', 'volume') || undefined;
+  const rawStock = getField('stock', 'stock_quantity', 'quantity');
+  const stockQuantity = rawStock ? Number(rawStock) : undefined;
+  if (stockQuantity !== undefined && !(Number.isInteger(stockQuantity) && stockQuantity >= 0)) {
+    errors.push('Stock must be a whole number, 0 or more.');
+  }
 
   // Shades
   const rawShades = getField('shades', 'shade_list', 'colors');
@@ -319,13 +331,10 @@ export function normalizeProductRow(
       hover: hoverImage,
       gallery,
     },
-    details: {
-      netWeight,
-      shelfLife,
-      origin,
-      finish,
-      formulation,
-    },
+    details,
+    brandName,
+    size,
+    stockQuantity,
   };
 
   return {
@@ -381,10 +390,10 @@ export function parseProductCsv(
  * Parses raw JSON string or object array into normalized product rows.
  */
 export function parseProductJson(
-  jsonContent: string | any[],
+  jsonContent: string | unknown[],
   availableCategories: Category[] = []
 ): ParseResult {
-  let parsedArray: any[] = [];
+  let parsedArray: DbRow[] = [];
 
   if (typeof jsonContent === 'string') {
     try {
@@ -407,7 +416,7 @@ export function parseProductJson(
       };
     }
   } else if (Array.isArray(jsonContent)) {
-    parsedArray = jsonContent;
+    parsedArray = jsonContent as DbRow[];
   }
 
   const rows: ParsedProductRow[] = parsedArray.map((item, idx) => {

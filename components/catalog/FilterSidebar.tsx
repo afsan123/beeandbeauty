@@ -2,9 +2,12 @@
 
 import React from 'react';
 import { FilterState } from '../../data/types';
-import { CATEGORIES } from '../../data/mock/catalogData';
+import type { Category } from '../../data/types';
 
 export interface FilterSidebarProps {
+  /** Highest selectable price. */
+  priceMax?: number;
+  categories: Category[];
   filters: FilterState;
   onChange: (newFilters: FilterState) => void;
   onReset: () => void;
@@ -12,6 +15,8 @@ export interface FilterSidebarProps {
 }
 
 export function FilterSidebar({
+  priceMax = 3500,
+  categories,
   filters,
   onChange,
   onReset,
@@ -78,7 +83,7 @@ export function FilterSidebar({
             />
             <span>All Categories</span>
           </label>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <label key={cat.id} className="flex items-center gap-2 cursor-pointer select-none py-0.5">
               <input
                 type="radio"
@@ -117,9 +122,9 @@ export function FilterSidebar({
             <input
               type="number"
               min={filters.minPrice}
-              max={3500}
+              max={priceMax}
               value={filters.maxPrice}
-              onChange={(e) => handlePriceChange(filters.minPrice, Number(e.target.value) || 3500)}
+              onChange={(e) => handlePriceChange(filters.minPrice, Number(e.target.value) || priceMax)}
               className="w-full bg-neutral-50 border border-neutral-300 px-2 py-1.5 text-xs rounded-xs"
             />
           </div>
@@ -128,7 +133,7 @@ export function FilterSidebar({
         <input
           type="range"
           min={0}
-          max={3500}
+          max={priceMax}
           step={50}
           value={filters.maxPrice}
           onChange={(e) => handlePriceChange(filters.minPrice, Number(e.target.value))}

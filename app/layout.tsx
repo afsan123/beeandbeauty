@@ -13,16 +13,15 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Bee & Beauty | Nature, refined. | Luxury Cosmetics & Skincare Bangladesh',
+  title: 'Bee & Beauty | Skincare and beauty in Bangladesh',
   description:
-    'Bee & Beauty offers nature-refined luxury cosmetics, skincare-infused velvet formulas, and radiant beauty essentials in Bangladesh. Inside Dhaka 24h & outside Dhaka 48h delivery.',
+    'Skincare and beauty, ordered online. Delivery inside Dhaka in 24 hours and across Bangladesh in 48 hours.',
   keywords: [
     'Bee & Beauty',
     'Bee and Beauty',
     'Nature refined',
     'cosmetics Bangladesh',
     'luxury makeup Dhaka',
-    'velvet matte lipstick',
     'clean skincare Bangladesh',
     'bKash cosmetics',
     'Cash on delivery beauty',
@@ -53,7 +52,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
           rel="stylesheet"
         />
       </head>

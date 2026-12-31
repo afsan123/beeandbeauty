@@ -29,15 +29,7 @@ type CartAction =
   | { type: 'CLOSE_DRAWER' }
   | { type: 'TOGGLE_DRAWER' };
 
-const initialTotals: CartTotals = {
-  subtotal: 0,
-  itemCount: 0,
-  discount: 0,
-  shippingFee: 0,
-  total: 0,
-  totalSavings: 0,
-  appliedCoupon: null,
-};
+const initialTotals: CartTotals = { subtotal: 0, itemCount: 0 };
 
 const initialState: CartState = {
   items: [],
@@ -51,7 +43,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case 'INITIALIZE': {
       const items = action.payload.items;
       const appliedCoupon = action.payload.coupon;
-      const totals = calculateCartTotals(items, appliedCoupon);
+      const totals = calculateCartTotals(items);
       return {
         ...state,
         items,
@@ -62,7 +54,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
     case 'ADD_ITEM': {
       const updatedItems = addLineItem(state.items, action.payload);
-      const totals = calculateCartTotals(updatedItems, state.appliedCoupon);
+      const totals = calculateCartTotals(updatedItems);
       return {
         ...state,
         items: updatedItems,
@@ -77,7 +69,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         action.payload.id,
         action.payload.quantity
       );
-      const totals = calculateCartTotals(updatedItems, state.appliedCoupon);
+      const totals = calculateCartTotals(updatedItems);
       return {
         ...state,
         items: updatedItems,
@@ -87,7 +79,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
     case 'REMOVE_ITEM': {
       const updatedItems = removeLineItem(state.items, action.payload.id);
-      const totals = calculateCartTotals(updatedItems, state.appliedCoupon);
+      const totals = calculateCartTotals(updatedItems);
       return {
         ...state,
         items: updatedItems,
@@ -104,24 +96,11 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       };
     }
 
-    case 'APPLY_COUPON': {
-      const coupon = action.payload;
-      const totals = calculateCartTotals(state.items, coupon);
-      return {
-        ...state,
-        appliedCoupon: totals.appliedCoupon,
-        totals,
-      };
-    }
+    case 'APPLY_COUPON':
+      return { ...state, appliedCoupon: action.payload };
 
-    case 'REMOVE_COUPON': {
-      const totals = calculateCartTotals(state.items, null);
-      return {
-        ...state,
-        appliedCoupon: null,
-        totals,
-      };
-    }
+    case 'REMOVE_COUPON':
+      return { ...state, appliedCoupon: null };
 
     case 'OPEN_DRAWER':
       return { ...state, isDrawerOpen: true };

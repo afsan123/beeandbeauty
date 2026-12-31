@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server.js';
 import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import { getAllSubscribers } from '../../../../lib/services/newsletterService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -11,10 +12,10 @@ export async function GET() {
   try {
     const subscribers = await getAllSubscribers();
     return NextResponse.json({ subscribers });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching newsletter subscribers.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching newsletter subscribers.') },
+      { status: errorStatus(error) }
     );
   }
 }

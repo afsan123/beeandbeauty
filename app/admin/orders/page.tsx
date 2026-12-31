@@ -4,9 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation.js';
 import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import { OrderDetailModal } from '../../../components/admin/OrderDetailModal.tsx';
+import { ORDER_STATUS_LABELS } from '../../../lib/orderStatus.ts';
 import type { StoredOrder } from '../../../lib/services/orderService.ts';
 import { formatPrice } from '../../../lib/formatters.ts';
 import { subscribeToRealtimeOrders } from '../../../lib/services/realtimeOrders.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 function AdminOrdersContent() {
   const searchParams = useSearchParams();
@@ -40,8 +42,8 @@ function AdminOrdersContent() {
       if (!res.ok) throw new Error('Failed to load orders ledger');
       const data = await res.json();
       setOrders(data.orders || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading orders.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading orders.'));
     } finally {
       setIsLoading(false);
     }
@@ -107,6 +109,8 @@ function AdminOrdersContent() {
       const data = await res.json();
       if (res.ok && data.order) {
         handleOrderUpdated(data.order);
+      } else {
+        window.alert(data.error || 'Could not update the order.');
       }
     } catch (err) {
       console.error('Quick status update failed:', err);
@@ -144,7 +148,7 @@ function AdminOrdersContent() {
       : 'Rider will call upon arrival';
     const customerName = order.customerName || 'Valued Customer';
     const orderNumber = order.orderNumber || '';
-    const statusText = (order.orderStatus || 'confirmed').toUpperCase();
+    const statusText = ORDER_STATUS_LABELS[order.orderStatus];
     const targetTimeline = order.targetDelivery || 'Standard';
     const text = encodeURIComponent(
       `Assalamu Alaikum ${customerName},\nYour Bee & Beauty order #${orderNumber} is currently: ${statusText}.\n${trackingMsg}\nTarget Delivery: ${targetTimeline}.\nThank you!`
@@ -154,10 +158,10 @@ function AdminOrdersContent() {
 
   const tabs = [
     { id: 'all', label: 'All Orders' },
-    { id: 'pending', label: 'Pending' },
+    { id: 'pending', label: 'New' },
     { id: 'confirmed', label: 'Confirmed' },
     { id: 'processing', label: 'Processing' },
-    { id: 'shipped', label: 'Shipped' },
+    { id: 'shipped', label: 'Dispatched' },
     { id: 'delivered', label: 'Delivered' },
     { id: 'cancelled', label: 'Cancelled' },
   ];
@@ -348,16 +352,16 @@ function AdminOrdersContent() {
                       <select
                         value={order.orderStatus}
                         onChange={(e) =>
-                          handleQuickStatusChange(order, e.target.value as any)
+                          handleQuickStatusChange(order, e.target.value as StoredOrder['orderStatus'])
                         }
                         className={`rounded-lg border py-1 px-2 text-[11px] font-bold uppercase tracking-wider focus:outline-none ${getStatusBadge(
                           order.orderStatus
                         )}`}
                       >
-                        <option value="pending">Pending</option>
+                        <option value="pending">New</option>
                         <option value="confirmed">Confirmed</option>
                         <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
+                        <option value="shipped">Dispatched</option>
                         <option value="delivered">Delivered</option>
                         <option value="cancelled">Cancelled</option>
                       </select>

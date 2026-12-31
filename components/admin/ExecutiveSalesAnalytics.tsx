@@ -12,7 +12,6 @@ export interface SalesTrendPoint {
 
 interface ExecutiveSalesAnalyticsProps {
   salesTrends: SalesTrendPoint[];
-  totalRevenue: number;
   totalOrders: number;
   aov: number;
   basketSize: number;
@@ -22,7 +21,6 @@ interface ExecutiveSalesAnalyticsProps {
 
 export function ExecutiveSalesAnalytics({
   salesTrends = [],
-  totalRevenue,
   totalOrders,
   aov,
   basketSize,
@@ -32,7 +30,6 @@ export function ExecutiveSalesAnalytics({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const maxRevenue = Math.max(...salesTrends.map((p) => p.revenue), 1000);
-  const chartHeight = 160;
 
   return (
     <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs space-y-6">
@@ -65,7 +62,7 @@ export function ExecutiveSalesAnalytics({
           </div>
 
           <div className="rounded-xl bg-stone-50 border border-stone-200/70 px-3 py-1.5 text-stone-700">
-            <span className="text-[10px] uppercase font-bold text-stone-400 block">Free Shipping (৳2.5k+)</span>
+            <span className="text-[10px] uppercase font-bold text-stone-400 block">Free delivery</span>
             <span className="font-bold text-[#3E6351]">{freeShippingPercent}%</span>
           </div>
 

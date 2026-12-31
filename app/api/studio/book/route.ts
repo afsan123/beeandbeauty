@@ -1,9 +1,12 @@
+import { enforceRateLimit } from '../../../../lib/security/sharedRateLimit.ts';
 import { NextResponse } from 'next/server.js';
 import { createBooking } from '../../../../lib/services/studioService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
+import { parseBooking } from '../../../../lib/validation/publicForms.ts';
 
 export async function POST(request: Request) {
-  const { checkRateLimit, getClientIp, rateLimitResponse } = await import('../../../../lib/security/rateLimit.ts');
-  const limit = checkRateLimit(`studio-book:${getClientIp(request)}`, 6, 15 * 60 * 1000);
+  const { getClientIp, rateLimitResponse } = await import('../../../../lib/security/rateLimit.ts');
+  const limit = await enforceRateLimit(`studio-book:${getClientIp(request)}`, 6, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(rateLimitResponse(limit.retryAfterSeconds), {
       status: 429,
@@ -12,33 +15,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
-    if (!body.clientName || !body.clientPhone || !body.serviceType || !body.preferredDate) {
-      return NextResponse.json(
-        { error: 'Name, phone number, service type, and date are required.' },
-        { status: 400 }
-      );
-    }
-
-    const booking = await createBooking({
-      clientName: body.clientName,
-      clientPhone: body.clientPhone,
-      clientEmail: body.clientEmail || '',
-      serviceType: body.serviceType,
-      preferredDate: body.preferredDate,
-      preferredTime: body.preferredTime || '',
-      notes: body.notes || '',
-    });
+    const body = await request.json().catch(() => null);
+    const booking = await createBooking(parseBooking(body ?? {}));
 
     return NextResponse.json({
       success: true,
       booking,
       message: 'Your Pro Beauty Studio session request has been received. Our concierge will contact you via WhatsApp to confirm your slot.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating studio booking.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error creating studio booking.') },
+      { status: errorStatus(error) }
     );
   }
 }

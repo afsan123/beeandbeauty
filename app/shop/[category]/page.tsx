@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { catalogRepository } from '../../../data/mock/mockRepository';
+import { getCachedCatalogProducts, getCachedCategories } from '../../../lib/cache/storefront';
 import { ShopClient } from '../../../components/catalog/ShopClient';
 
 interface ShopPageProps {
@@ -9,7 +9,7 @@ interface ShopPageProps {
 }
 
 export async function generateStaticParams() {
-  const categories = await catalogRepository.getCategories();
+  const categories = await getCachedCategories();
   return [
     { category: 'all' },
     { category: 'under499' },
@@ -21,24 +21,24 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
   const { category: categorySlug } = await params;
   if (categorySlug === 'all') {
     return {
-      title: 'All Cosmetics | Bee&Beauty',
-      description: 'Explore the full Bee&Beauty luxury cosmetics collection.',
+      title: 'All products | Bee & Beauty',
+      description: 'All products at Bee & Beauty, priced in taka.',
     };
   }
   if (categorySlug === 'under499') {
     return {
-      title: 'Under ৳499 Value Store | Bee&Beauty',
-      description: 'Affordable everyday makeup staples under ৳499 by Bee&Beauty.',
+      title: 'Under ৳499 | Bee & Beauty',
+      description: 'Products priced under ৳499 at Bee & Beauty.',
     };
   }
-  const category = await catalogRepository.getCategoryBySlug(categorySlug);
+  const category = (await getCachedCategories()).find((c) => c.slug === categorySlug);
   if (!category) {
     return {
-      title: 'Collection | Bee&Beauty',
+      title: 'Collection | Bee & Beauty',
     };
   }
   return {
-    title: `${category.name} | Bee&Beauty Cosmetics`,
+    title: `${category.name} | Bee & Beauty`,
     description: category.description,
   };
 }
@@ -47,13 +47,13 @@ async function ShopCategoryContent({ params }: ShopPageProps) {
   const { category: categorySlug } = await params;
 
   const [categories, allProducts] = await Promise.all([
-    catalogRepository.getCategories(),
-    catalogRepository.getProducts(),
+    getCachedCategories(),
+    getCachedCatalogProducts(),
   ]);
 
   let currentCategory = null;
   if (categorySlug !== 'all' && categorySlug !== 'under499') {
-    currentCategory = await catalogRepository.getCategoryBySlug(categorySlug);
+    currentCategory = categories.find((c) => c.slug === categorySlug) ?? null;
     if (!currentCategory) {
       notFound();
     }

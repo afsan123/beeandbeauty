@@ -11,6 +11,9 @@ import { getAllCategories } from '../../../../lib/services/categoryService.ts';
 import { getAllBookings } from '../../../../lib/services/studioService.ts';
 import { getAllBanners } from '../../../../lib/services/bannerService.ts';
 import { getAllOffers } from '../../../../lib/services/limitedOfferService.ts';
+import { getStoreSettings } from '../../../../lib/services/storeSettings.ts';
+import { dhakaDay, formatPrice } from '../../../../lib/formatters.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -20,31 +23,33 @@ export async function GET() {
 
   try {
     const [
-      metrics,
       allOrders,
       allInquiries,
       allCoupons,
       allReviews,
       allSubscribers,
-      allCustomers,
       allProducts,
       allCategories,
       allBookings,
       allBanners,
       allOffers,
     ] = await Promise.all([
-      getOrderMetrics(),
       getAllOrders(),
       getAllInquiries(),
       getAllCoupons(),
       getAllReviews(),
       getAllSubscribers(),
-      getAllCustomers(),
       getAllCatalogProducts(),
       getAllCategories(),
       getAllBookings(),
       getAllBanners(),
       getAllOffers(),
+    ]);
+
+    // Derived from the rows already loaded, so orders are read once.
+    const [metrics, allCustomers] = await Promise.all([
+      getOrderMetrics(allOrders),
+      getAllCustomers({ orders: allOrders, inquiries: allInquiries }),
     ]);
 
     const recentOrders = allOrders.slice(0, 6);
@@ -63,11 +68,12 @@ export async function GET() {
       categoryRevenueMap.set(cat.slug, { revenue: 0, unitsSold: 0 });
     });
 
+    const settings = await getStoreSettings();
     let freeShippingOrdersCount = 0;
 
     allOrders.forEach((order) => {
       if (order.orderStatus !== 'cancelled') {
-        if (order.subtotal >= 2500 || order.shippingFee === 0) {
+        if (order.shippingFee === 0) {
           freeShippingOrdersCount++;
         }
 
@@ -84,7 +90,9 @@ export async function GET() {
 
           // Find category
           const prodObj = allProducts.find((p) => p.id === item.productId);
-          const catSlug = prodObj?.categorySlug || 'lips';
+          // A deleted product has no category, so it is left out of the breakdown.
+          const catSlug = prodObj?.categorySlug;
+          if (!catSlug) return;
           const catStat = categoryRevenueMap.get(catSlug) || { revenue: 0, unitsSold: 0 };
           catStat.revenue += item.lineTotal;
           catStat.unitsSold += item.quantity;
@@ -133,19 +141,22 @@ export async function GET() {
     });
 
     // 2. Daily Sales Trend (past 7 days or active order dates)
-    const now = new Date();
     const salesTrends = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-      const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+      const dateStr = dhakaDay(d);
+      const dayLabel = d.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'Asia/Dhaka',
+      });
 
       let dayRevenue = 0;
       let dayOrders = 0;
 
       allOrders.forEach((o) => {
-        if (o.orderStatus !== 'cancelled' && o.createdAt?.startsWith(dateStr)) {
+        if (o.orderStatus !== 'cancelled' && o.createdAt && dhakaDay(o.createdAt) === dateStr) {
           dayRevenue += o.totalAmount;
           dayOrders++;
         }
@@ -249,20 +260,14 @@ export async function GET() {
         shippedCount: metrics.shippedCount,
         deliveredCount: metrics.deliveredCount,
         cancelledCount: metrics.cancelledCount,
-        slaInsideDhaka: '24h Target (৳70)',
-        slaOutsideDhaka: '48h Target (৳130)',
+        slaInsideDhaka: `24h Target (${formatPrice(settings.dhakaFee)})`,
+        slaOutsideDhaka: `48h Target (${formatPrice(settings.outsideFee)})`,
       },
       actionItems: {
         urgentOrders,
         urgentInquiries,
         pendingBookings,
         stockAlerts,
-        systemHealth: {
-          database: 'Supabase PostgreSQL Connected',
-          courierGateways: 'Steadfast & Pathao Ready',
-          paymentGateways: 'bKash & Nagad MFS Active',
-          smsHelpline: '+8801754502430',
-        },
       },
       recentOrders,
       recentInquiries,
@@ -279,10 +284,10 @@ export async function GET() {
         activeOffers: allOffers.filter((o) => o.isActive).length,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching dashboard analytics.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching dashboard analytics.') },
+      { status: errorStatus(error) }
     );
   }
 }

@@ -4,6 +4,7 @@ import {
   getAllCoupons,
   createCoupon,
 } from '../../../../lib/services/couponService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,10 +15,10 @@ export async function GET() {
   try {
     const coupons = await getAllCoupons();
     return NextResponse.json({ coupons });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching coupons.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching coupons.') },
+      { status: errorStatus(error) }
     );
   }
 }
@@ -36,9 +37,9 @@ export async function POST(request: Request) {
       coupon,
       message: `Coupon ${coupon.code} activated.`,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating coupon.' },
+      { error: errorMessage(error, 'Error creating coupon.') },
       { status: 400 }
     );
   }

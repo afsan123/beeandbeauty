@@ -1,6 +1,6 @@
 # Bee & Beauty (`beeandbeauty`) — Luxury Cosmetics & Skincare
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.4.0-black?logo=next.js)](https://nextjs.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16.5.3-black?logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.3.0-blue?logo=react)](https://react.dev/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-CSS%204-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase)](https://supabase.com/)
@@ -19,10 +19,10 @@
 - **📥 Product Bulk Upload Engine**: Drag-and-drop or paste CSV/JSON import with real-time field validation, shade tokenization, automatic SEO slug generation, and template downloads.
 - **🇧🇩 Bangladesh E-Commerce Native**:
   - Currency strictly in **BDT (`৳`)** using canonical formatters.
-  - Nationwide courier integrations (Steadfast / Pathao target SLAs: 24h Inside Dhaka `৳70`, 48h Outside Dhaka `৳130`, Free shipping $\ge ৳2,500$).
+  - Nationwide courier integrations (Steadfast / Pathao target SLAs: 24h Inside Dhaka `৳70`, 48h Outside Dhaka `৳120` paid in advance; current values live in the `store_settings` table).
   - Cash on Delivery (COD) + bKash / Nagad mobile financial services workflow.
   - Dedicated **Order Tracking** via Order Number and customer phone number.
-- **💎 Dual-Resilience Architecture**: Primary persistence to remote Supabase PostgreSQL with automated in-memory failover for uninterrupted operations.
+- **💎 Single source of truth**: Supabase PostgreSQL. A failed write is reported to the customer, never silently kept in memory.
 
 ---
 
@@ -72,7 +72,7 @@ The platform features an executive management interface accessible at `/admin`:
 
 ## 🛠️ Technology Stack
 
-- **Framework**: [Next.js](https://nextjs.org/) `16.4.0` (Turbopack, App Router, PPR)
+- **Framework**: [Next.js](https://nextjs.org/) `16.5.3` (Turbopack, App Router, PPR)
 - **Runtime**: Node.js `v20+` / `v26+` with ESM native modules
 - **Database**: [Supabase](https://supabase.com/) PostgreSQL with Row-Level Security (RLS)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) `v4` with bespoke CSS variable tokens
@@ -99,7 +99,7 @@ npm install
 Create a `.env.local` file in the root directory:
 ```env
 # Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://xhhjowchwnaglimgpygr.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx   # legacy NEXT_PUBLIC_SUPABASE_ANON_KEY is a fallback
 SUPABASE_SECRET_KEY=sb_secret_xxx                         # legacy SUPABASE_SERVICE_ROLE_KEY is a fallback
 
@@ -136,4 +136,4 @@ npm run build
 - **Official WhatsApp / Helpline**: `+8801754502430`
 - **Customer Care Email**: `beeandbeauty.bd@gmail.com`
 - **Headquarters**: Dhaka, Bangladesh
-- **Free Shipping Threshold**: `৳2,500` nationwide
+- **Free Delivery**: none until the owner sets a threshold in `/admin/settings`

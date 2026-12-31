@@ -1,17 +1,33 @@
 import type { Product } from '../data/types';
 
+/** Bangla spellings of what shoppers look for, mapped to the words on product pages. */
+const BANGLA: Record<string, string> = {
+  'সানস্ক্রিন': 'sunscreen',
+  'ময়েশ্চারাইজার': 'moisturiz',
+  'ক্লিনজার': 'cleanser',
+  'সিরাম': 'serum',
+  'টোনার': 'toner',
+  'ক্রিম': 'cream',
+  'লিপস্টিক': 'lipstick',
+};
+
 export function searchCatalog(products: Product[], query: string): Product[] {
   if (!query || !query.trim()) {
     return [];
   }
 
-  const cleanQuery = query.toLowerCase().trim();
+  const typed = query.toLowerCase().trim().normalize('NFC');
+  const cleanQuery = Object.entries(BANGLA).reduce(
+    (text, [bangla, english]) => text.replaceAll(bangla.normalize('NFC'), english),
+    typed
+  );
   const searchTerms = cleanQuery.split(/\s+/).filter(Boolean);
 
   return products
     .map((product) => {
       let score = 0;
       const titleLower = product.title.toLowerCase();
+      const brandLower = (product.brandName ?? '').toLowerCase();
       const catLower = product.categoryName.toLowerCase();
       const subLower = product.subtitle.toLowerCase();
       const descLower = product.description.toLowerCase();
@@ -28,6 +44,7 @@ export function searchCatalog(products: Product[], query: string): Product[] {
       // Check each word term
       for (const term of searchTerms) {
         if (titleLower.includes(term)) score += 20;
+        if (brandLower.includes(term)) score += 18;
         if (catLower.includes(term)) score += 15;
         if (subLower.includes(term)) score += 10;
         if (tagsJoined.includes(term)) score += 8;

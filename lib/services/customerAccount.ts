@@ -157,13 +157,11 @@ export async function provisionCustomerForOrder(input: {
 
   // 3. Profile + order link. Errors are logged and reported, never thrown.
   let linked = true;
-  const { error: upsertError } = await admin.from('customer_profiles').upsert({
-    id: userId,
-    email,
-    phone,
-    full_name: input.fullName,
-    updated_at: new Date().toISOString(),
-  });
+  // Anyone can type an email at checkout, so an existing profile is never changed.
+  const { error: upsertError } = await admin.from('customer_profiles').upsert(
+    { id: userId, email, phone, full_name: input.fullName },
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
   if (upsertError) {
     linked = false;
     console.error('[account] customer_profiles upsert failed:', upsertError.code, upsertError.message);

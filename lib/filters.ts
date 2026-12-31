@@ -36,10 +36,12 @@ export function filterProducts(
 
     // Badge filter
     if (filters.badge && filters.badge !== 'all') {
-      const hasBadge = product.badges.some(
-        (b) => b.type.toLowerCase() === filters.badge!.toLowerCase()
-      );
-      if (!hasBadge) return false;
+      const wanted = filters.badge.toLowerCase();
+      const flagged =
+        (wanted === 'new' && product.isNewLaunch) ||
+        (wanted === 'bestseller' && product.isBestseller) ||
+        (wanted === 'sale' && Number(product.compareAtPrice) > product.price);
+      if (!flagged && !product.badges.some((b) => b.type.toLowerCase() === wanted)) return false;
     }
 
     return true;
@@ -76,4 +78,9 @@ export function getPriceRange(products: Product[]): { min: number; max: number }
     min: Math.min(...prices),
     max: Math.max(...prices),
   };
+}
+
+/** The top of the price filter: high enough to include every product. */
+export function priceCeiling(products: Product[]): number {
+  return Math.max(3500, Math.ceil(getPriceRange(products).max / 50) * 50);
 }

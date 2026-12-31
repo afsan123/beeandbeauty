@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { StoredCoupon } from '../../lib/services/couponService.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateCouponModalProps {
   isOpen: boolean;
@@ -56,8 +57,8 @@ export function CreateCouponModal({
 
       onCouponCreated(data.coupon);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error creating coupon.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error creating coupon.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -115,7 +116,7 @@ export function CreateCouponModal({
               </label>
               <select
                 value={discountType}
-                onChange={(e) => setDiscountType(e.target.value as any)}
+                onChange={(e) => setDiscountType(e.target.value as typeof discountType)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-xs font-semibold focus:border-[var(--bb-plum)] focus:outline-none"
               >
                 <option value="percentage">Percentage (%)</option>

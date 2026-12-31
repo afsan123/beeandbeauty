@@ -117,17 +117,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
       {/* Product Content Body */}
       <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5 font-sans">
         <div>
-          {/* Interactive Shade Swatches for Makeup / Formula Tag for Skincare */}
-          {product.categorySlug === 'skin' ? (
-            <div className="flex items-center gap-1.5 mb-2">
-              <span className="text-[9px] uppercase font-bold text-[#274436] bg-[#EBF3EE] px-2 py-0.5 rounded-[2px] border border-[#C2DBCB] tracking-wider">
-                Barrier Skincare
-              </span>
-              <span className="text-[9px] uppercase font-bold text-[#B45309] bg-[#FEF7ED] px-2 py-0.5 rounded-[2px] border border-[#FDE68A] tracking-wider">
-                Raw Honey
-              </span>
-            </div>
-          ) : product.shades.length > 0 ? (
+          {/* Shade swatches */}
+          {product.shades.length > 0 ? (
             <div className="flex items-center gap-1.5 mb-2 flex-wrap">
               {product.shades.slice(0, 5).map((shade) => {
                 const isSelected = selectedShade?.id === shade.id;
@@ -187,9 +178,10 @@ export function ProductCard({ product, className }: ProductCardProps) {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="w-full mt-2 bg-[#6A1B6D] hover:bg-[#521354] text-white text-[11px] font-semibold uppercase tracking-[0.12em] py-2.5 rounded-[2px] transition-colors cursor-pointer active:scale-[0.99] shadow-2xs"
+          disabled={!product.inStock}
+          className="disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed w-full mt-2 bg-[#6A1B6D] hover:bg-[#521354] text-white text-[11px] font-semibold uppercase tracking-[0.12em] py-2.5 rounded-[2px] transition-colors cursor-pointer active:scale-[0.99] shadow-2xs"
         >
-          Add to Bag
+          {product.inStock ? 'Add to Bag' : 'Out of Stock'}
         </button>
       </div>
     </div>

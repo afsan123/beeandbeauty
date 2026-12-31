@@ -7,6 +7,7 @@ import { CreateProductModal } from '../../../components/admin/CreateProductModal
 import { BulkProductUploadModal } from '../../../components/admin/BulkProductUploadModal.tsx';
 import type { Product, Shade, Category } from '../../../data/types.ts';
 import { formatPrice } from '../../../lib/formatters.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -41,8 +42,8 @@ export default function AdminProductsPage() {
         const catData = await catRes.json();
         setCategories(catData.categories || []);
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading catalog products.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading catalog products.'));
     } finally {
       setIsLoading(false);
     }
@@ -75,8 +76,8 @@ export default function AdminProductsPage() {
         throw new Error(data.error || 'Failed to delete product');
       }
       setProducts((prev) => prev.filter((p) => p.id !== id));
-    } catch (err: any) {
-      alert(err.message || 'Error deleting product');
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Error deleting product'));
     } finally {
       setDeletingId(null);
     }

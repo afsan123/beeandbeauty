@@ -17,7 +17,8 @@ export interface StorefrontSyncEvent {
 function revalidateStoreTags(tags: string[]) {
   for (const tag of tags) {
     try {
-      revalidateTag(tag, 'max');
+      // Expire at once: a stale price or stock level must never be served again.
+      revalidateTag(tag, { expire: 0 });
     } catch (err) {
       if (process.env.NODE_ENV !== 'test' && !process.env.NODE_TEST_CONTEXT) {
         console.warn('Next.js revalidateTag notice (non-fatal):', err);
@@ -30,8 +31,9 @@ export async function broadcastStorefrontEvent(event: StorefrontSyncEvent): Prom
   if (!tryGetSupabaseAdmin()) return;
   try {
     const channel = supabaseAdmin.channel('storefront-sync');
-    if (typeof (channel as { httpSend?: Function }).httpSend === 'function') {
-      await (channel as { httpSend: Function }).httpSend('storefront_mutation', event);
+    const { httpSend } = channel as { httpSend?: (name: string, payload: unknown) => Promise<unknown> };
+    if (typeof httpSend === 'function') {
+      await httpSend.call(channel, 'storefront_mutation', event);
     } else {
       await channel.send({
         type: 'broadcast',

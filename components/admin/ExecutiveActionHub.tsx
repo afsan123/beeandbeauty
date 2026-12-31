@@ -43,19 +43,11 @@ export interface StockAlert {
   outShades: string[];
 }
 
-export interface SystemHealth {
-  database: string;
-  courierGateways: string;
-  paymentGateways: string;
-  smsHelpline: string;
-}
-
 interface ExecutiveActionHubProps {
   urgentOrders: ActionOrder[];
   urgentInquiries: ActionInquiry[];
   pendingBookings: ActionBooking[];
   stockAlerts: StockAlert[];
-  systemHealth: SystemHealth;
   onSelectOrder?: (orderNumber: string) => void;
 }
 
@@ -64,7 +56,6 @@ export function ExecutiveActionHub({
   urgentInquiries = [],
   pendingBookings = [],
   stockAlerts = [],
-  systemHealth,
   onSelectOrder,
 }: ExecutiveActionHubProps) {
   const totalActionCount =
@@ -102,20 +93,6 @@ export function ExecutiveActionHub({
               Immediate operational priorities: orders pending courier dispatch, unassigned tickets, and consultations.
             </p>
           </div>
-        </div>
-
-        {/* Live System Health Badges */}
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-medium">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            PostgreSQL DB Live
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 text-stone-800 border border-stone-200 font-medium">
-            🚚 Steadfast & Pathao
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 text-stone-800 border border-stone-200 font-medium">
-            📱 bKash / Nagad Active
-          </span>
         </div>
       </div>
 
@@ -315,14 +292,14 @@ export function ExecutiveActionHub({
                     : 'bg-emerald-100 text-emerald-800'
                 }`}
               >
-                {stockAlerts.length > 0 ? `${stockAlerts.length} Attention` : '100% In Stock'}
+                {stockAlerts.length > 0 ? `${stockAlerts.length} Attention` : 'No Alerts'}
               </span>
             </div>
 
             {stockAlerts.length === 0 ? (
               <div className="py-6 text-center text-xs text-stone-400 space-y-1">
-                <p className="text-emerald-700 font-semibold">✓ All 24 Products Available</p>
-                <p className="text-[11px] text-stone-400">All shades in active launch catalog in stock.</p>
+                <p className="text-emerald-700 font-semibold">✓ No Stock Alerts</p>
+                <p className="text-[11px] text-stone-400">No product or shade is marked out of stock.</p>
               </div>
             ) : (
               <div className="space-y-2">
