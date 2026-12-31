@@ -9,32 +9,34 @@ import { BackToTop } from './BackToTop.tsx';
 import { FloatingWhatsApp } from '../ui/FloatingWhatsApp.tsx';
 
 export function StorefrontWrapper({ children }: { children: React.ReactNode }) {
-  // A page regenerated after an edit has no URL yet, so it needs a fallback or it fails.
   return (
-    <Suspense fallback={<Storefront>{children}</Storefront>}>
-      <ByPath>{children}</ByPath>
+    <>
+      <HiddenOnAdmin>
+        <Header />
+        <CartDrawer />
+      </HiddenOnAdmin>
+      <div className="flex-1 w-full">{children}</div>
+      <HiddenOnAdmin>
+        <Footer />
+        <BackToTop />
+        <FloatingWhatsApp />
+      </HiddenOnAdmin>
+    </>
+  );
+}
+
+/**
+ * Only the chrome reads the path, so only the chrome needs a fallback: a page
+ * regenerated after an edit has no path yet. Page content stays outside.
+ */
+function HiddenOnAdmin({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={children}>
+      <UnlessAdmin>{children}</UnlessAdmin>
     </Suspense>
   );
 }
 
-function ByPath({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-
-  if (pathname?.startsWith('/admin')) {
-    return <div className="flex-1 w-full min-h-screen">{children}</div>;
-  }
-  return <Storefront>{children}</Storefront>;
-}
-
-function Storefront({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Header />
-      <CartDrawer />
-      <div className="flex-1 w-full">{children}</div>
-      <Footer />
-      <BackToTop />
-      <FloatingWhatsApp />
-    </>
-  );
+function UnlessAdmin({ children }: { children: React.ReactNode }) {
+  return usePathname()?.startsWith('/admin') ? null : <>{children}</>;
 }

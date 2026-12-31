@@ -404,8 +404,9 @@ export default function CheckoutPage() {
                 {needsAdvance ? (
                   <div className="space-y-3">
                     <p className="text-xs text-[#2C2C2C] leading-relaxed">
-                      Send the delivery charge of <strong>{formatPrice(payNow)}</strong> first, then enter the
-                      transaction ID. You pay {formatPrice(quote?.payOnDelivery ?? 0)} when your parcel arrives.
+                      The delivery charge of <strong>{formatPrice(payNow)}</strong> is paid in advance
+                      {noWallets ? '' : '. Send it first, then enter the transaction ID'}. You pay{' '}
+                      {formatPrice(quote?.payOnDelivery ?? 0)} when your parcel arrives.
                     </p>
                     {noWallets ? (
                       <p className="text-xs text-[#666666]">
