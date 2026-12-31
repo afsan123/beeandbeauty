@@ -14,6 +14,7 @@ import {
   getCachedDeliveryTerms,
   getCachedReviewHighlights,
 } from '../lib/cache/storefront';
+import { homeFallbackProducts } from '../lib/catalogQueries';
 
 export default async function HomePage() {
   const [banners, products, campaign, reviews, lessons, terms] = await Promise.all([
@@ -34,6 +35,13 @@ export default async function HomePage() {
         products={products.filter((p) => p.isNewLaunch)}
         viewAllHref="/shop/all?badge=new"
         viewAllLabel="View all new arrivals"
+      />
+      <ProductRail
+        title="Shop all"
+        products={homeFallbackProducts(products)}
+        limit={8}
+        viewAllHref="/shop/all"
+        viewAllLabel="View all products"
       />
       <SaleCampaign campaign={campaign} />
       <BrandPicks products={products} />
