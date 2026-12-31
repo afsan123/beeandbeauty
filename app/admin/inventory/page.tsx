@@ -34,7 +34,7 @@ export default function AdminInventoryPage() {
   }, []);
 
   const handleToggleProductStock = async (product: Product) => {
-    const newStock = !product.inStock;
+    const newStock = product.onSale === false;
     setUpdatingKey(product.id);
 
     try {
@@ -54,6 +54,27 @@ export default function AdminInventoryPage() {
       }
     } catch (err) {
       console.error('Error updating stock:', err);
+    } finally {
+      setUpdatingKey(null);
+    }
+  };
+
+  const handleSaveQuantity = async (event: React.FormEvent<HTMLFormElement>, product: Product) => {
+    event.preventDefault();
+    const stockQuantity = Number(new FormData(event.currentTarget).get('stock'));
+    setUpdatingKey(product.id);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/admin/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: product.id, stockQuantity }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Stock was not saved.');
+      setProducts((prev) => prev.map((p) => (p.id === product.id ? data.product : p)));
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Stock was not saved.');
     } finally {
       setUpdatingKey(null);
     }
@@ -313,11 +334,29 @@ export default function AdminInventoryPage() {
                     </div>
                   </div>
 
-                  {/* Master Product Toggle */}
-                  <div className="flex items-center gap-3 self-end sm:self-center">
-                    <span className="text-xs text-stone-500">
-                      Master Stock:
-                    </span>
+                  {/* Quantity and on/off switch */}
+                  <div className="flex flex-wrap items-center gap-3 self-end sm:self-center">
+                    <form
+                      key={product.stockQuantity}
+                      onSubmit={(e) => handleSaveQuantity(e, product)}
+                      className="flex items-center gap-2 text-xs text-stone-500"
+                    >
+                      <label className="flex items-center gap-2">
+                        Units
+                        <input
+                          name="stock"
+                          type="number"
+                          min={0}
+                          step={1}
+                          required
+                          defaultValue={product.stockQuantity ?? 0}
+                          className="w-20 rounded-lg border border-stone-300 px-2 py-1 text-sm text-stone-900"
+                        />
+                      </label>
+                      <button type="submit" disabled={updatingKey === product.id} className="cursor-pointer rounded-lg border border-stone-300 px-3 py-1 font-bold text-stone-700">
+                        Save
+                      </button>
+                    </form>
                     <button
                       onClick={() => handleToggleProductStock(product)}
                       disabled={updatingKey === product.id}
@@ -329,9 +368,11 @@ export default function AdminInventoryPage() {
                     >
                       {updatingKey === product.id
                         ? '...'
+                        : product.onSale === false
+                        ? '✕ Switched off'
                         : product.inStock
                         ? '✓ In Stock'
-                        : '✕ Sold Out'}
+                        : '✕ No units'}
                     </button>
                   </div>
                 </div>

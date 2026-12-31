@@ -47,11 +47,14 @@ export function CreateProductModal({
   const [isKit, setIsKit] = useState(false);
 
   // Specifications
-  const [netWeight, setNetWeight] = useState('50g');
-  const [shelfLife, setShelfLife] = useState('24 Months');
-  const [origin, setOrigin] = useState('Bangladesh / Korea');
-  const [finish, setFinish] = useState('Velvet Matte');
-  const [formulation, setFormulation] = useState('Botanical Infused');
+  const [brandName, setBrandName] = useState('');
+  const [size, setSize] = useState('');
+  const [stockQuantity, setStockQuantity] = useState<number | ''>('');
+  const [netWeight, setNetWeight] = useState('');
+  const [shelfLife, setShelfLife] = useState('');
+  const [origin, setOrigin] = useState('');
+  const [finish, setFinish] = useState('');
+  const [formulation, setFormulation] = useState('');
 
   // Shades builder
   const [shades, setShades] = useState<Shade[]>([]);
@@ -79,22 +82,25 @@ export function CreateProductModal({
       setPrimaryImage(initialProduct.images?.primary || '');
       setHoverImage(initialProduct.images?.hover || '');
       setTagsText(initialProduct.tags?.join(', ') || '');
-      setInStock(initialProduct.inStock !== false);
+      setInStock(initialProduct.onSale !== false);
       setIsBestseller(Boolean(initialProduct.isBestseller));
       setIsNewLaunch(Boolean(initialProduct.isNewLaunch));
       setIsFeatured(Boolean(initialProduct.isFeatured));
       setIsKit(Boolean(initialProduct.isKit));
-      setNetWeight(initialProduct.details?.netWeight || '50g');
-      setShelfLife(initialProduct.details?.shelfLife || '24 Months');
-      setOrigin(initialProduct.details?.origin || 'Bangladesh');
-      setFinish(initialProduct.details?.finish || 'Velvet Matte');
-      setFormulation(initialProduct.details?.formulation || 'Botanical Infused');
+      setNetWeight(initialProduct.details?.netWeight || '');
+      setShelfLife(initialProduct.details?.shelfLife || '');
+      setOrigin(initialProduct.details?.origin || '');
+      setFinish(initialProduct.details?.finish || '');
+      setFormulation(initialProduct.details?.formulation || '');
       setShades(initialProduct.shades || []);
+      setBrandName(initialProduct.brandName || '');
+      setSize(initialProduct.size || '');
+      setStockQuantity(initialProduct.stockQuantity ?? '');
     } else {
       setTitle('');
       setSlug('');
       setIsSlugManuallyEdited(false);
-      setCategorySlug(categories[0]?.slug || 'lips');
+      setCategorySlug(categories[0]?.slug || '');
       setSubtitle('');
       setPrice('');
       setCompareAtPrice('');
@@ -110,12 +116,15 @@ export function CreateProductModal({
       setIsNewLaunch(true);
       setIsFeatured(false);
       setIsKit(false);
-      setNetWeight('50g');
-      setShelfLife('24 Months');
-      setOrigin('Bangladesh');
-      setFinish('Velvet Matte');
-      setFormulation('Botanical Infused');
+      setNetWeight('');
+      setShelfLife('');
+      setOrigin('');
+      setFinish('');
+      setFormulation('');
       setShades([]);
+      setBrandName('');
+      setSize('');
+      setStockQuantity('');
     }
     setErrorMsg('');
   }, [initialProduct, isOpen, categories]);
@@ -197,6 +206,9 @@ export function CreateProductModal({
       isFeatured,
       isKit,
       isUnder499: Number(price) <= 499,
+      brandName: brandName.trim(),
+      size: size.trim(),
+      stockQuantity: stockQuantity === '' ? undefined : stockQuantity,
       details: {
         netWeight,
         shelfLife,
@@ -367,6 +379,39 @@ export function CreateProductModal({
                 className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs focus:border-[var(--bb-plum)] outline-none"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <label className="block font-bold text-stone-700">
+              Brand
+              <input
+                type="text"
+                value={brandName}
+                onChange={(e) => setBrandName(e.target.value)}
+                placeholder="e.g. CeraVe"
+                className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-normal outline-none focus:border-[var(--bb-plum)]"
+              />
+            </label>
+            <label className="block font-bold text-stone-700">
+              Size
+              <input
+                type="text"
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+                placeholder="e.g. 50ml"
+                className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-normal outline-none focus:border-[var(--bb-plum)]"
+              />
+            </label>
+            <label className="block font-bold text-stone-700">
+              Units in stock
+              <input
+                type="number" min={0} step={1}
+                value={stockQuantity}
+                onChange={(e) => setStockQuantity(e.target.value === '' ? '' : Number(e.target.value))}
+                placeholder="0 means it cannot be bought"
+                className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-normal outline-none focus:border-[var(--bb-plum)]"
+              />
+            </label>
           </div>
 
           {/* Product Visuals & Direct Image Uploaders */}

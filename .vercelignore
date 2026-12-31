@@ -1,0 +1,11 @@
+.env*
+!.env.example
+*.backup.gz
+PROJECT_REPORT.md
+docs/
+.superpowers/
+.claude/
+supabase/.temp/
+supabase/tests/
+node_modules/
+.next/

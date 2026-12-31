@@ -33,16 +33,6 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
           <p className="text-xs md:text-sm text-neutral-700 leading-relaxed">
             {product.description}
           </p>
-          <div className="bg-[#FFF9F5] p-3 rounded-[2px] border border-[#F0E6DD]">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
-              Key Highlights
-            </h4>
-            <ul className="list-disc list-inside text-xs text-neutral-600 space-y-1">
-              <li>Infused with botanical royal jelly &amp; honey nectar for weightless hydration</li>
-              <li>Lightweight, non-oxidizing all-day wear formula formulated for South Asian undertones</li>
-              <li>100% cruelty-free, gentle botanicals, and dermatologically tested</li>
-            </ul>
-          </div>
         </div>
       ),
     },
@@ -53,9 +43,6 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
         <div className="space-y-2 font-sans">
           <p className="text-xs md:text-sm text-neutral-700 leading-relaxed">
             {product.howToUse}
-          </p>
-          <p className="text-xs text-neutral-500 italic">
-            Pro Tip: Prep with our apicultural nectar primer before application for seamless blending and extended longevity in humid weather.
           </p>
         </div>
       ),

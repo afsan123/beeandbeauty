@@ -6,7 +6,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const refresh = searchParams.get('refresh') === 'true';
 
-    const categories = await getAllCategories(refresh);
+    const categories = await getAllCategories();
 
     const res = NextResponse.json({
       success: true,

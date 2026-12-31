@@ -1,7 +1,8 @@
 import React from 'react';
 import { OffersContent } from '../../components/offers/OffersContent';
-import { getCachedDeliveryTerms } from '../../lib/cache/storefront';
+import { getCachedActiveOffers, getCachedDeliveryTerms } from '../../lib/cache/storefront';
 
 export default async function OffersPage() {
-  return <OffersContent terms={await getCachedDeliveryTerms()} />;
+  const [terms, offers] = await Promise.all([getCachedDeliveryTerms(), getCachedActiveOffers()]);
+  return <OffersContent terms={terms} initialOffers={offers} />;
 }

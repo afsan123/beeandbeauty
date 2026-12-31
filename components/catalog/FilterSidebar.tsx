@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { FilterState } from '../../data/types';
-import { CATEGORIES } from '../../data/mock/catalogData';
+import type { Category } from '../../data/types';
 
 export interface FilterSidebarProps {
+  categories: Category[];
   filters: FilterState;
   onChange: (newFilters: FilterState) => void;
   onReset: () => void;
@@ -12,6 +13,7 @@ export interface FilterSidebarProps {
 }
 
 export function FilterSidebar({
+  categories,
   filters,
   onChange,
   onReset,
@@ -78,7 +80,7 @@ export function FilterSidebar({
             />
             <span>All Categories</span>
           </label>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <label key={cat.id} className="flex items-center gap-2 cursor-pointer select-none py-0.5">
               <input
                 type="radio"

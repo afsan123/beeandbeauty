@@ -7,7 +7,7 @@ export async function GET(request: Request) {
     const type = searchParams.get('type') as 'hero' | 'promo' | 'announcement' | undefined;
     const refresh = searchParams.get('refresh') === 'true';
 
-    const banners = await getActiveBanners(type, refresh);
+    const banners = await getActiveBanners(type);
     const res = NextResponse.json({ banners });
     res.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     return res;

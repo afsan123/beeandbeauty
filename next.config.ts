@@ -13,13 +13,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'xhhjowchwnaglimgpygr.supabase.co',
-      },
-      {
-        protocol: 'https',
         hostname: 'images.unsplash.com',
       },
     ],
+  },
+  async redirects() {
+    return [{ source: '/shop/skin', destination: '/shop/skincare', permanent: true }];
   },
   async headers() {
     return [

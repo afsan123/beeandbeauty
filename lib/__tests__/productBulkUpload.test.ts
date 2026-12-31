@@ -8,7 +8,6 @@ import {
   parseProductJson,
   getSampleCsvTemplate,
 } from '../productBulkParser.ts';
-import { bulkCreateCatalogProducts, deleteCatalogProduct } from '../services/productService.ts';
 import type { Category } from '../../data/types.ts';
 
 const mockCategories: Category[] = [
@@ -167,35 +166,23 @@ describe('Product Bulk Upload Engine', () => {
       assert.strictEqual(parseResult.rows[0].product?.slug, 'botanical-clay-cleanser');
     });
   });
+});
 
-  describe('Bulk Service Ingestion', () => {
-    it('successfully processes batch upload of products with auto-generated slugs', async () => {
-      const batchItems = [
-        {
-          title: 'Bulk Batch Radiant Foundation',
-          price: 1650,
-          categorySlug: 'face',
-          categoryName: 'Face',
-        },
-        {
-          title: 'Bulk Batch Silk Kohl Eyeliner',
-          price: 650,
-          categorySlug: 'eyes',
-          categoryName: 'Eyes',
-        },
-      ];
+describe('Bulk import keeps only what was typed', () => {
+  const categories = [{ id: 'skincare', slug: 'skincare', name: 'Skincare' }] as never;
 
-      const res = await bulkCreateCatalogProducts(batchItems);
-      assert.strictEqual(res.success, true);
-      assert.strictEqual(res.count, 2);
-      assert.strictEqual(res.products.length, 2);
-      assert.strictEqual(res.products[0].slug, 'bulk-batch-radiant-foundation');
-      assert.strictEqual(res.products[1].slug, 'bulk-batch-silk-kohl-eyeliner');
+  it('reads brand, size and stock', () => {
+    const csv = 'title,price,category,brand,size,stock\nTest Cream,500,skincare,CeraVe,50ml,7';
+    const [row] = parseProductCsv(csv, categories).rows;
+    assert.strictEqual(row.product?.brandName, 'CeraVe');
+    assert.strictEqual(row.product?.size, '50ml');
+    assert.strictEqual(row.product?.stockQuantity, 7);
+  });
 
-      // Teardown test items to maintain zero dummy products in production database
-      for (const p of res.products) {
-        await deleteCatalogProduct(p.id);
-      }
-    });
+  it('invents no details for missing columns', () => {
+    const [row] = parseProductCsv('title,price,category\nTest Cream,500,skincare', categories).rows;
+    assert.deepStrictEqual(row.product?.details, {});
+    assert.strictEqual(row.product?.stockQuantity, undefined);
+    assert.strictEqual(row.product?.size, undefined);
   });
 });

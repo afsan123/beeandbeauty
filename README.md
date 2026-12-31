@@ -99,7 +99,7 @@ npm install
 Create a `.env.local` file in the root directory:
 ```env
 # Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://xhhjowchwnaglimgpygr.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx   # legacy NEXT_PUBLIC_SUPABASE_ANON_KEY is a fallback
 SUPABASE_SECRET_KEY=sb_secret_xxx                         # legacy SUPABASE_SERVICE_ROLE_KEY is a fallback
 

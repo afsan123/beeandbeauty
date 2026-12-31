@@ -3,14 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Tag, Copy, Check, Gift, Truck } from 'lucide-react';
-import { OFFERS } from '../../data/mock/catalogData';
 import { Accordion } from '../../components/ui/Accordion';
 import type { Offer } from '../../data/types';
 import { deliverySummary, type DeliveryTerms } from '../../lib/deliveryText';
 import { useStorefrontRealtime } from '../../lib/services/realtimeStorefront.ts';
 
-export function OffersContent({ terms }: { terms: DeliveryTerms }) {
-  const [offers, setOffers] = useState<Offer[]>(OFFERS);
+export function OffersContent({ terms, initialOffers }: { terms: DeliveryTerms; initialOffers: Offer[] }) {
+  const [offers, setOffers] = useState<Offer[]>(initialOffers);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const loadOffers = React.useCallback(async () => {
@@ -18,12 +17,12 @@ export function OffersContent({ terms }: { terms: DeliveryTerms }) {
       const res = await fetch('/api/offers?refresh=true');
       if (res.ok) {
         const data = await res.json();
-        if (data.offers && data.offers.length > 0) {
+        if (data.offers) {
           setOffers(data.offers);
         }
       }
     } catch {
-      // Fallback to initial OFFERS
+      // Keep what was rendered
     }
   }, []);
 
@@ -96,12 +95,13 @@ export function OffersContent({ terms }: { terms: DeliveryTerms }) {
           Promotional Offers &amp; Perks
         </h1>
         <p className="text-xs sm:text-sm text-[#666666] mt-3 leading-relaxed font-light">
-          Discover verified vouchers, welcome codes, and threshold gifts crafted to elevate your beauty collection.
+          Current promo codes and delivery charges.
         </p>
       </div>
 
       {/* Offers Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+        {offers.length === 0 && <p className="text-center md:col-span-2">No offers are running right now.</p>}
         {offers.map((offer) => {
           const isCopied = copiedCode === offer.code;
 

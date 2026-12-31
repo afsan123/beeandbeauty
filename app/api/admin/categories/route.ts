@@ -13,7 +13,7 @@ export async function GET() {
   }
 
   try {
-    const categories = await getAllCategories(true);
+    const categories = await getAllCategories();
     return NextResponse.json({ categories });
   } catch (error: any) {
     return NextResponse.json(

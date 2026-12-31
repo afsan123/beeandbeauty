@@ -272,12 +272,23 @@ export function normalizeProductRow(
   const isKit = parseBoolean(getField('is_kit', 'bundle'));
   const isUnder499 = price !== null && price <= 499;
 
-  // Specifications / Details
-  const netWeight = getField('net_weight', 'netweight', 'weight') || '50g';
-  const shelfLife = getField('shelf_life', 'shelflife', 'expiry') || '24 Months';
-  const origin = getField('origin', 'country_of_origin') || 'Bangladesh';
-  const finish = getField('finish', 'texture_finish') || 'Velvet Matte';
-  const formulation = getField('formulation') || 'Botanical Infused';
+  // Specifications / Details: only what the sheet says
+  const details = Object.fromEntries(
+    Object.entries({
+      netWeight: getField('net_weight', 'netweight', 'weight'),
+      shelfLife: getField('shelf_life', 'shelflife', 'expiry'),
+      origin: getField('origin', 'country_of_origin'),
+      finish: getField('finish', 'texture_finish'),
+      formulation: getField('formulation'),
+    }).filter(([, value]) => value)
+  );
+  const brandName = getField('brand', 'brand_name') || undefined;
+  const size = getField('size', 'volume') || undefined;
+  const rawStock = getField('stock', 'stock_quantity', 'quantity');
+  const stockQuantity = rawStock ? Number(rawStock) : undefined;
+  if (stockQuantity !== undefined && !(Number.isInteger(stockQuantity) && stockQuantity >= 0)) {
+    errors.push('Stock must be a whole number, 0 or more.');
+  }
 
   // Shades
   const rawShades = getField('shades', 'shade_list', 'colors');
@@ -319,13 +330,10 @@ export function normalizeProductRow(
       hover: hoverImage,
       gallery,
     },
-    details: {
-      netWeight,
-      shelfLife,
-      origin,
-      finish,
-      formulation,
-    },
+    details,
+    brandName,
+    size,
+    stockQuantity,
   };
 
   return {

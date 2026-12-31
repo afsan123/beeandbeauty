@@ -71,18 +71,6 @@ const FAQ_DATA: FAQItem[] = [
       </span>
     ),
   },
-  {
-    category: 'products',
-    question: 'Are Bee & Beauty formulas formulated for Bangladeshi weather and skin tones?',
-    answer:
-      'Yes! Bee & Beauty products are engineered specifically for South Asian complexions with warm, golden, and neutral undertones. Our lightweight, non-oxidizing, humidity-resistant formulas are infused with royal jelly, honey nectar, and peptide botanicals designed to withstand humid climates.',
-  },
-  {
-    category: 'products',
-    question: 'Are Bee & Beauty products cruelty-free?',
-    answer:
-      'Absolutely 100%. We never test our formulas or ingredients on animals at any stage of product research, formulation, or manufacturing. Nature, refined.',
-  },
 ];
 
 export function FaqContent({ terms }: { terms: DeliveryTerms }) {

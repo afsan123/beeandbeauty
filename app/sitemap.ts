@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { catalogRepository } from '../data/mock/mockRepository.ts';
+import { getCachedCatalogProducts, getCachedCategories } from '../lib/cache/storefront.ts';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://beeandbeauty.bd';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://beeandbeauty.online';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, products] = await Promise.all([
-    catalogRepository.getCategories(),
-    catalogRepository.getProducts(),
+    getCachedCategories(),
+    getCachedCatalogProducts(),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [

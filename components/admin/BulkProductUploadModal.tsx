@@ -625,7 +625,7 @@ export function BulkProductUploadModal({
                                 </span>
                               )}
                               <span className="text-[10px] text-stone-400">
-                                {row.product?.details?.netWeight || '50g'}
+                                {row.product?.size || row.product?.details?.netWeight || '—'}
                               </span>
                             </div>
                           </td>

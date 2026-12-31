@@ -144,24 +144,14 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
         </p>
       </div>
 
-      {/* Shade Picker for Cosmetics / Botanical Actives for Skincare */}
-      {currentProduct.categorySlug === 'skin' ? (
-        <div className="bg-[#EBF3EE]/80 border border-[#C2DBCB] rounded-[2px] p-3 text-xs flex flex-col gap-1.5">
-          <div className="font-bold uppercase tracking-wider text-[#274436] flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#3E6351]" />
-            <span>Clinical &amp; Botanical Barrier Care</span>
-          </div>
-          <p className="text-[11px] text-[#3D5A4C] leading-relaxed">
-            Dermatologically tested, hypoallergenic, non-comedogenic formula enriched with raw propolis, bio-identical ceramides, and antioxidant honey nectar.
-          </p>
-        </div>
-      ) : currentProduct.shades && currentProduct.shades.length > 0 ? (
+      {/* Shade picker */}
+      {currentProduct.shades.length > 0 && (
         <ShadePicker
           shades={currentProduct.shades}
           selectedShade={selectedShade}
           onSelectShade={setSelectedShade}
         />
-      ) : null}
+      )}
 
       {/* Quantity & Add to Bag CTA */}
       <div className="flex items-center gap-3 pt-2">
@@ -194,17 +184,15 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
         </button>
       </div>
 
-      {/* Feature Highlights Chips */}
-      <div className="flex items-center gap-2 flex-wrap pt-2">
-        <span className="text-[11px] font-semibold bg-[#FFF9F5] border border-[#F0E6DD] text-[#6A1B6D] px-2.5 py-1 rounded-[2px]">
-          Finish: {product.details.finish}
-        </span>
-        <span className="text-[11px] font-semibold bg-[#FFF9F5] border border-[#F0E6DD] text-[#6A1B6D] px-2.5 py-1 rounded-[2px]">
-          Origin: {product.details.origin}
-        </span>
-        <span className="text-[11px] font-semibold bg-[#FFF9F5] border border-[#F0E6DD] text-[#6A1B6D] px-2.5 py-1 rounded-[2px]">
-          Cruelty-Free &amp; Botanical
-        </span>
+      {/* Only details the team entered */}
+      <div className="flex flex-wrap items-center gap-2 pt-2">
+        {([['Size', product.size], ['Finish', product.details.finish], ['Origin', product.details.origin]] as const)
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <span key={label} className="rounded-[2px] border border-[#F0E6DD] bg-[#FFF9F5] px-2.5 py-1 text-[11px] font-semibold text-[#6A1B6D]">
+              {label}: {value}
+            </span>
+          ))}
       </div>
 
       {/* Pincode Delivery Check */}

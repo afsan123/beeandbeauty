@@ -1,26 +1,35 @@
 import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { catalogRepository } from '../../../data/mock/mockRepository';
+import { relatedProducts as findRelated } from '../../../lib/catalogQueries';
 import { ImageGallery } from '../../../components/product/ImageGallery';
 import { ProductInfo } from '../../../components/product/ProductInfo';
 import { OfferAccordion } from '../../../components/product/OfferAccordion';
 import { RelatedProducts } from '../../../components/product/RelatedProducts';
 import { ProductReviewsSection } from '../../../components/product/ProductReviewsSection';
-import { getCachedDeliveryTerms } from '../../../lib/cache/storefront';
+import {
+  getCachedActiveOffers,
+  getCachedCatalogProducts,
+  getCachedDeliveryTerms,
+} from '../../../lib/cache/storefront';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const products = await catalogRepository.getProducts();
-  return products.map((p) => ({ slug: p.slug }));
+  const products = await getCachedCatalogProducts();
+  // Cache Components needs at least one entry; an empty store has none yet.
+  return products.length ? products.map((p) => ({ slug: p.slug })) : [{ slug: '__placeholder__' }];
+}
+
+async function findProduct(slug: string) {
+  return (await getCachedCatalogProducts()).find((p) => p.slug === slug) ?? null;
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await catalogRepository.getProductBySlug(slug);
+  const product = await findProduct(slug);
 
   if (!product) {
     return {
@@ -40,17 +49,18 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await catalogRepository.getProductBySlug(slug);
+  const product = await findProduct(slug);
 
   if (!product) {
     notFound();
   }
 
-  const [offers, relatedProducts, terms] = await Promise.all([
-    catalogRepository.getOffers(),
-    catalogRepository.getRelatedProducts(product.id, 4),
+  const [offers, products, terms] = await Promise.all([
+    getCachedActiveOffers(),
+    getCachedCatalogProducts(),
     getCachedDeliveryTerms(),
   ]);
+  const relatedProducts = findRelated(products, product);
 
   return (
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 md:py-12">

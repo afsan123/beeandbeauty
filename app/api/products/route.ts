@@ -10,10 +10,8 @@ export async function GET(request: Request) {
     const badge = searchParams.get('badge') as 'new' | 'bestseller' | 'clean' | 'exclusive' | null;
     const inStockOnly = searchParams.get('inStockOnly') === 'true';
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined;
-    const refresh = searchParams.get('refresh') === 'true';
 
-    // Fetch products with optional force refresh
-    const allProducts = await getAllCatalogProducts(refresh);
+    const allProducts = await getAllCatalogProducts();
 
     let filtered = allProducts;
 

@@ -17,7 +17,8 @@ export interface StorefrontSyncEvent {
 function revalidateStoreTags(tags: string[]) {
   for (const tag of tags) {
     try {
-      revalidateTag(tag, 'max');
+      // Expire at once: a stale price or stock level must never be served again.
+      revalidateTag(tag, { expire: 0 });
     } catch (err) {
       if (process.env.NODE_ENV !== 'test' && !process.env.NODE_TEST_CONTEXT) {
         console.warn('Next.js revalidateTag notice (non-fatal):', err);

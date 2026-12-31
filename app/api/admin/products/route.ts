@@ -4,8 +4,10 @@ import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import {
   getAllCatalogProducts,
   createCatalogProduct,
+  getProductById,
+  updateCatalogProduct,
 } from '../../../../lib/services/productService.ts';
-import { updateProductInventory } from '../../../../lib/services/inventoryService.ts';
+import { setStock } from '../../../../lib/services/inventoryService.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,7 +16,7 @@ export async function GET() {
   }
 
   try {
-    const products = await getAllCatalogProducts(true);
+    const products = await getAllCatalogProducts();
     return NextResponse.json({ products });
   } catch (error: any) {
     return NextResponse.json(
@@ -65,7 +67,18 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Product ID is required.' }, { status: 400 });
     }
 
-    const updated = await updateProductInventory(body);
+    const { productId, stockQuantity, shadesStock, inStock } = body;
+    if (stockQuantity !== undefined || shadesStock) {
+      await setStock(productId, stockQuantity, shadesStock);
+    }
+    const updated =
+      typeof inStock === 'boolean'
+        ? await updateCatalogProduct(productId, { inStock })
+        : await getProductById(productId);
+    if (!updated) {
+      return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+    }
+
     return NextResponse.json({
       success: true,
       product: updated,

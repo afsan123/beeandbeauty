@@ -9,12 +9,16 @@ export interface LogoProps {
   variant?: 'header' | 'footer' | 'full' | 'symbol';
   className?: string;
   linkToHome?: boolean;
+  hideMotto?: boolean;
 }
+
+export const MOTTO = 'Bee You! Be Beauty — Nature, Refined.';
 
 export function Logo({
   variant = 'header',
   className,
   linkToHome = true,
+  hideMotto = false,
 }: LogoProps) {
   const content = (() => {
     switch (variant) {
@@ -53,9 +57,7 @@ export function Logo({
                   <span className="text-[#D4AF37]">&amp;</span>{' '}
                   <span className="text-white">BEAUTY</span>
                 </span>
-                <span className="text-[9px] tracking-[0.3em] uppercase text-[#D4AF37] font-medium mt-0.5">
-                  Nature, refined.
-                </span>
+                <span className="mt-0.5 text-xs text-[#D4AF37]">{MOTTO}</span>
               </div>
             </div>
           </div>
@@ -76,30 +78,17 @@ export function Logo({
 
       case 'header':
       default:
+        // The whole supplied logo file: it is never cropped or redrawn.
         return (
-          <div className={cn('flex items-center gap-2.5 select-none group', className)}>
-            {/* Circular Emblem with official illustration */}
-            <div className="relative w-10 h-10 md:w-11 md:h-11 rounded-full overflow-hidden bg-white shadow-xs border border-[#F0E6DD] group-hover:border-[#D4AF37] transition-colors shrink-0">
-              <Image
-                src="/images/logo.png"
-                alt="Bee & Beauty"
-                fill
-                priority
-                className="object-contain scale-125 group-hover:scale-130 transition-transform duration-300"
-                sizes="44px"
-              />
+          <div className={cn('flex items-center gap-1.5 md:gap-2.5', className)}>
+            <div className="relative h-11 w-11 shrink-0 md:h-16 md:w-16">
+              <Image src="/images/logo.png" alt="" fill priority className="object-contain" sizes="64px" />
             </div>
-
-            {/* Typography Lockup */}
-            <div className="flex flex-col text-left">
-              <div className="font-serif text-lg md:text-xl font-bold tracking-[0.16em] uppercase leading-none transition-colors">
-                <span className="text-[#C2188B]">BEE</span>{' '}
-                <span className="text-[#D4AF37] text-base mx-0.5">&amp;</span>{' '}
-                <span className="text-[#6A1B6D]">BEAUTY</span>
-              </div>
-              <span className="text-[8px] md:text-[9px] tracking-[0.32em] uppercase text-[#6A1B6D]/80 font-medium mt-1 font-sans">
-                Nature, refined.
+            <div className="min-w-0 text-left">
+              <span className="block whitespace-nowrap font-serif text-lg font-bold leading-tight text-[#6A1B6D] md:text-2xl">
+                BEE &amp; BEAUTY
               </span>
+              {!hideMotto && <span className="block text-[11px] leading-snug text-[#6B5A6B] md:text-[13px]">{MOTTO}</span>}
             </div>
           </div>
         );
@@ -108,7 +97,7 @@ export function Logo({
 
   if (linkToHome) {
     return (
-      <Link href="/" aria-label="Bee & Beauty - Nature, refined." className="inline-block">
+      <Link href="/" aria-label="Bee & Beauty home" className="inline-block">
         {content}
       </Link>
     );

@@ -154,6 +154,7 @@ export function ShopClient({
         {/* Desktop Filter Sidebar */}
         <div className="hidden lg:block w-64 shrink-0 bg-[#FFF9F5] p-5 rounded-[2px] border border-[#F0E6DD]">
           <FilterSidebar
+            categories={allCategories}
             filters={filters}
             onChange={handleFilterChange}
             onReset={handleResetFilters}
@@ -205,6 +206,7 @@ export function ShopClient({
         side="left"
       >
         <FilterSidebar
+            categories={allCategories}
           filters={filters}
           onChange={(newFilters) => {
             handleFilterChange(newFilters);

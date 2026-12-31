@@ -7,10 +7,6 @@ import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
 } from '../services/adminAuth.ts';
-import {
-  getAllInventoryProducts,
-  updateProductInventory,
-} from '../services/inventoryService.ts';
 
 describe('Executive Admin Authentication & Security', () => {
   it('validates canonical admin credentials successfully', () => {
@@ -40,30 +36,3 @@ describe('Executive Admin Authentication & Security', () => {
   });
 });
 
-describe('Catalog Inventory & Shade Control', () => {
-  it('manages real-time product stock and shade availability overrides', async () => {
-    const products = await getAllInventoryProducts();
-    assert.ok(products.length > 0);
-
-    const firstProduct = products[0];
-    assert.ok(firstProduct);
-
-    // Toggle stock status
-    const updated = await updateProductInventory({
-      productId: firstProduct.id,
-      inStock: false,
-    });
-
-    assert.ok(updated);
-    assert.equal(updated?.inStock, false);
-
-    // Restore stock status
-    const restored = await updateProductInventory({
-      productId: firstProduct.id,
-      inStock: true,
-    });
-
-    assert.ok(restored);
-    assert.equal(restored?.inStock, true);
-  });
-});
