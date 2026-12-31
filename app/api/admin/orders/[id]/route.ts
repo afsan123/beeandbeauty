@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server.js';
 import { revalidateTag } from 'next/cache.js';
 import { STORE_TAGS } from '../../../../../lib/cache/tags.ts';
-import { errorStatus } from '../../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import {
   getOrderById,
@@ -68,9 +68,9 @@ export async function PATCH(request: Request, { params }: Params) {
       order: updated,
       message: 'Order updated successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating order.' },
+      { error: errorMessage(error, 'Error updating order.') },
       { status: errorStatus(error) }
     );
   }

@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { ServiceError } from './serviceError.ts';
 import { timingSafeEqualString } from '../security/crypto.ts';
@@ -52,7 +53,7 @@ export interface TrackingStep {
   status: 'completed' | 'current' | 'upcoming';
 }
 
-function mapOrderItemRow(it: Record<string, any>): StoredOrderItem {
+function mapOrderItemRow(it: DbRow): StoredOrderItem {
   return {
     id: it.id,
     productId: it.product_id,
@@ -65,7 +66,7 @@ function mapOrderItemRow(it: Record<string, any>): StoredOrderItem {
   };
 }
 
-function mapOrderRow(orderData: Record<string, any>, items: StoredOrderItem[]): StoredOrder {
+function mapDbRow(orderData: DbRow, items: StoredOrderItem[]): StoredOrder {
   return {
     id: orderData.id,
     orderNumber: orderData.order_number,
@@ -111,7 +112,7 @@ export async function getOrdersForCustomer(customerId: string): Promise<StoredOr
     throw new ServiceError('Could not load your orders right now.', 503, error.code);
   }
   return (ordersData || []).map((row) =>
-    mapOrderRow(row, Array.isArray(row.order_items) ? row.order_items.map(mapOrderItemRow) : [])
+    mapDbRow(row, Array.isArray(row.order_items) ? row.order_items.map(mapOrderItemRow) : [])
   );
 }
 
@@ -147,7 +148,7 @@ export async function getOrderById(id: string): Promise<StoredOrder | null> {
     throw new ServiceError('Could not load the order right now.', 503, itemsError.code);
   }
 
-  return mapOrderRow(orderData, (itemsData || []).map(mapOrderItemRow));
+  return mapDbRow(orderData, (itemsData || []).map(mapOrderItemRow));
 }
 
 // Only what the team has actually recorded.
@@ -193,55 +194,40 @@ export interface OrderFilters {
   zone?: string;
 }
 
+// The API returns at most this many rows per request.
+const PAGE = 1000;
+
 export async function getAllOrders(filters?: OrderFilters): Promise<StoredOrder[]> {
-  let orders: StoredOrder[] = [];
+  const orders: StoredOrder[] = [];
 
-  let query = supabaseAdmin
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false });
+  for (let from = 0; ; from += PAGE) {
+    let query = supabaseAdmin
+      .from('orders')
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, from + PAGE - 1);
 
-  if (filters?.status && filters.status !== 'all') {
-    query = query.eq('order_status', filters.status);
-  }
-  if (filters?.paymentStatus && filters.paymentStatus !== 'all') {
-    query = query.eq('payment_status', filters.paymentStatus);
-  }
-  if (filters?.zone && filters.zone !== 'all') {
-    query = query.eq('delivery_zone', filters.zone);
-  }
-
-  const { data: ordersData, error } = await query;
-  if (error) {
-    console.error('[orders] getAllOrders failed:', error.message);
-    throw new ServiceError('Could not load orders right now.', 503, error.code);
-  }
-
-  if (ordersData && ordersData.length > 0) {
-    const orderIds = ordersData.map((o) => o.id);
-    const { data: allItemsData, error: itemsError } = await supabaseAdmin
-      .from('order_items')
-      .select('*')
-      .in('order_id', orderIds);
-    if (itemsError) {
-      console.error('[orders] getAllOrders items failed:', itemsError.message);
-      throw new ServiceError('Could not load orders right now.', 503, itemsError.code);
+    if (filters?.status && filters.status !== 'all') query = query.eq('order_status', filters.status);
+    if (filters?.paymentStatus && filters.paymentStatus !== 'all') {
+      query = query.eq('payment_status', filters.paymentStatus);
     }
+    if (filters?.zone && filters.zone !== 'all') query = query.eq('delivery_zone', filters.zone);
 
-    const itemsByOrderId = new Map<string, StoredOrderItem[]>();
-    (allItemsData || []).forEach((it) => {
-      const list = itemsByOrderId.get(it.order_id) || [];
-      list.push(mapOrderItemRow(it));
-      itemsByOrderId.set(it.order_id, list);
-    });
-
-    orders = ordersData.map((orderData) => mapOrderRow(orderData, itemsByOrderId.get(orderData.id) || []));
+    const { data, error } = await query;
+    if (error) {
+      console.error('[orders] getAllOrders failed:', error.message);
+      throw new ServiceError('Could not load orders right now.', 503, error.code);
+    }
+    orders.push(...data.map((row) => mapDbRow(row, (row.order_items ?? []).map(mapOrderItemRow))));
+    if (data.length < PAGE) break;
   }
 
   // Search is applied to the loaded rows.
+  let found = orders;
   if (filters?.search?.trim()) {
     const q = filters.search.trim().toLowerCase();
-    orders = orders.filter(
+    found = orders.filter(
       (o) =>
         o.orderNumber.toLowerCase().includes(q) ||
         o.customerName.toLowerCase().includes(q) ||
@@ -250,7 +236,7 @@ export async function getAllOrders(filters?: OrderFilters): Promise<StoredOrder[
     );
   }
 
-  return orders;
+  return found;
 }
 
 const ORDER_STATUSES: StoredOrder['orderStatus'][] = [...PROGRESS.map(([status]) => status), 'cancelled'];
@@ -334,8 +320,8 @@ export interface OrderMetrics {
   };
 }
 
-export async function getOrderMetrics(): Promise<OrderMetrics> {
-  const allOrders = await getAllOrders();
+export async function getOrderMetrics(loaded?: StoredOrder[]): Promise<OrderMetrics> {
+  const allOrders = loaded ?? (await getAllOrders());
 
   let totalRevenue = 0;
   let pendingCount = 0;

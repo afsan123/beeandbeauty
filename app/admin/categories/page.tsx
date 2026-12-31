@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import { CreateCategoryModal } from '../../../components/admin/CreateCategoryModal.tsx';
 import type { Category } from '../../../data/types.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -23,8 +24,8 @@ export default function AdminCategoriesPage() {
       if (!res.ok) throw new Error('Failed to load categories');
       const data = await res.json();
       setCategories(data.categories || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading categories.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading categories.'));
     } finally {
       setIsLoading(false);
     }
@@ -59,8 +60,8 @@ export default function AdminCategoriesPage() {
         throw new Error(data.error || 'Failed to delete category');
       }
       setCategories((prev) => prev.filter((c) => c.slug !== slug));
-    } catch (err: any) {
-      alert(err.message || 'Error deleting category');
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Error deleting category'));
     } finally {
       setDeletingSlug(null);
     }

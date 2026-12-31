@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import type { Category } from '../../data/types.ts';
 import { generateSlug } from '../../lib/slug.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateCategoryModalProps {
   isOpen: boolean;
@@ -70,7 +71,6 @@ export function CreateCategoryModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const finalSlug = (slug.trim() ? generateSlug(slug) : generateSlug(name)) || `cat-${Date.now()}`;
     if (!name.trim()) {
       setErrorMsg('Category name is required.');
       return;
@@ -118,8 +118,8 @@ export function CreateCategoryModal({
 
       onSaved(data.category);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error saving category.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error saving category.'));
     } finally {
       setIsSubmitting(false);
     }

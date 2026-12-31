@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server.js';
 import { getAllCatalogProducts } from '../../../lib/services/productService.ts';
-import { filterProducts } from '../../../lib/filters.ts';
+import { errorMessage, errorStatus } from '../../../lib/services/serviceError.ts';
 
 export async function GET(request: Request) {
   try {
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       } else if (badge === 'new') {
         filtered = filtered.filter((p) => p.isNewLaunch || p.badges?.some((b) => b.type === 'new'));
       } else {
-        filtered = filtered.filter((p) => p.badges?.some((b) => b.type === (badge as any)));
+        filtered = filtered.filter((p) => p.badges?.some((b) => b.type === badge));
       }
     }
 
@@ -59,10 +59,10 @@ export async function GET(request: Request) {
 
     res.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     return res;
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error?.message || 'Error fetching store products.' },
-      { status: 500 }
+      { success: false, error: errorMessage(error, 'Error fetching store products.') },
+      { status: errorStatus(error) }
     );
   }
 }

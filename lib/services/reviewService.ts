@@ -1,15 +1,6 @@
-import { isSupabaseAdminReady, supabaseAdmin } from '../supabase/admin.ts';
-import { normalizeBdPhone, phonesMatch } from '../security/phone.ts';
-
-export interface CreateReviewPayload {
-  productId: string;
-  authorName: string;
-  rating: number;
-  shadeUsed?: string;
-  comment: string;
-  authorEmail?: string;
-  authorPhone?: string;
-}
+import { supabaseAdmin } from '../supabase/admin.ts';
+import { parseReview } from '../validation/publicForms.ts';
+import { toServiceError } from './serviceError.ts';
 
 export interface StoredReview {
   id: string;
@@ -22,12 +13,23 @@ export interface StoredReview {
   createdAt: string;
 }
 
-// Local-only store used when Supabase is NOT configured (tests / local dev).
-// When Supabase is configured the database is the only source of truth, so
-// reviews are never invented or silently kept in memory.
-const fallbackReviews = new Map<string, StoredReview[]>();
+export interface AdminReview extends StoredReview {
+  isApproved: boolean;
+}
 
-function mapReviewRow(r: Record<string, any>): StoredReview {
+interface ReviewRow {
+  id: string;
+  product_id: string;
+  author_name: string;
+  rating: number;
+  shade_used: string | null;
+  comment: string;
+  is_verified_buyer: boolean | null;
+  is_approved: boolean | null;
+  created_at: string;
+}
+
+function mapReviewRow(r: ReviewRow): StoredReview {
   return {
     id: r.id,
     productId: r.product_id,
@@ -40,37 +42,17 @@ function mapReviewRow(r: Record<string, any>): StoredReview {
   };
 }
 
-async function hasPurchasedProduct(
-  productId: string,
-  email?: string,
-  phone?: string
-): Promise<boolean> {
-  const cleanEmail = email?.trim().toLowerCase();
-  const cleanPhone = normalizeBdPhone(phone);
-  if (!cleanEmail && !cleanPhone) return false;
-
-  try {
-    let query = supabaseAdmin
-      .from('orders')
-      .select('id, customer_email, customer_phone, order_items!inner(product_id)')
-      .eq('order_items.product_id', productId)
-      .neq('order_status', 'cancelled');
-
-    if (cleanEmail) {
-      query = query.eq('customer_email', cleanEmail);
-    }
-
-    const { data, error } = await query.limit(20);
-    if (error || !data) return false;
-
-    return data.some((row) => {
-      const emailMatch = cleanEmail ? row.customer_email?.toLowerCase() === cleanEmail : false;
-      const phoneMatch = cleanPhone ? phonesMatch(row.customer_phone, cleanPhone) : false;
-      return emailMatch || phoneMatch;
-    });
-  } catch {
-    return false;
-  }
+/** Only a signed-in customer's own order proves a purchase. Typed contact details prove nothing. */
+async function hasPurchasedProduct(productId: string, customerId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from('orders')
+    .select('id, order_items!inner(product_id)')
+    .eq('customer_id', customerId)
+    .eq('order_items.product_id', productId)
+    .neq('order_status', 'cancelled')
+    .limit(1);
+  if (error) throw toServiceError(error, 'Saving your review');
+  return data.length > 0;
 }
 
 export async function getReviews(productId: string): Promise<{
@@ -78,25 +60,15 @@ export async function getReviews(productId: string): Promise<{
   averageRating: number;
   totalCount: number;
 }> {
-  let reviews: StoredReview[] = [];
+  const { data, error } = await supabaseAdmin
+    .from('product_reviews')
+    .select('*')
+    .eq('product_id', productId)
+    .eq('is_approved', true)
+    .order('created_at', { ascending: false });
+  if (error) throw toServiceError(error, 'Loading reviews');
 
-  if (isSupabaseAdminReady()) {
-    const { data, error } = await supabaseAdmin
-      .from('product_reviews')
-      .select('*')
-      .eq('product_id', productId)
-      .eq('is_approved', true)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('[reviews] Failed to load reviews:', error.message);
-      throw new Error('Could not load reviews right now.');
-    }
-    reviews = (data || []).map(mapReviewRow);
-  } else {
-    reviews = fallbackReviews.get(productId) || [];
-  }
-
+  const reviews = data.map(mapReviewRow);
   const totalCount = reviews.length;
   const sumRatings = reviews.reduce((acc, r) => acc + r.rating, 0);
   // No reviews means no rating — never default to a fake 5 stars.
@@ -105,105 +77,49 @@ export async function getReviews(productId: string): Promise<{
   return { reviews, averageRating, totalCount };
 }
 
-export async function createReview(payload: CreateReviewPayload): Promise<StoredReview> {
-  if (!payload.authorName?.trim()) {
-    throw new Error('Name is required.');
-  }
-  if (!payload.comment?.trim() || payload.comment.trim().length < 5) {
-    throw new Error('Review must be at least 5 characters.');
-  }
-  const rating = Math.min(5, Math.max(1, Math.round(payload.rating || 5)));
+/** Saved unapproved: it is shown only after the team approves it. */
+export async function createReview(payload: unknown, customerId?: string | null): Promise<StoredReview> {
+  const input = parseReview((payload ?? {}) as Record<string, unknown>);
+  const verified = customerId ? await hasPurchasedProduct(input.productId, customerId) : false;
 
-  const isVerifiedBuyer = await hasPurchasedProduct(
-    payload.productId,
-    payload.authorEmail,
-    payload.authorPhone
-  );
-
-  const review: StoredReview = {
-    id: crypto.randomUUID(),
-    productId: payload.productId,
-    authorName: payload.authorName.trim(),
-    rating,
-    shadeUsed: payload.shadeUsed?.trim(),
-    comment: payload.comment.trim(),
-    isVerifiedBuyer,
-    createdAt: new Date().toISOString(),
-  };
-
-  if (!isSupabaseAdminReady()) {
-    const existing = fallbackReviews.get(payload.productId) || [];
-    fallbackReviews.set(payload.productId, [review, ...existing]);
-    return review;
-  }
-
-  const { error } = await supabaseAdmin.from('product_reviews').insert({
-    id: review.id,
-    product_id: review.productId,
-    author_name: review.authorName,
-    rating: review.rating,
-    shade_used: review.shadeUsed,
-    comment: review.comment,
-    is_verified_buyer: review.isVerifiedBuyer,
-    author_email: payload.authorEmail?.trim().toLowerCase() || null,
-    author_phone: normalizeBdPhone(payload.authorPhone) || null,
-    created_at: review.createdAt,
-  });
-
-  if (error) {
-    console.error('[reviews] Review insert failed:', error.code, error.message);
-    if (error.code === '23503') {
-      throw new Error('This product no longer exists.');
-    }
-    throw new Error('We could not save your review. Please try again.');
-  }
-
-  return review;
+  const { data, error } = await supabaseAdmin
+    .from('product_reviews')
+    .insert({
+      product_id: input.productId,
+      author_name: input.authorName,
+      rating: input.rating,
+      shade_used: input.shadeUsed,
+      comment: input.comment,
+      is_verified_buyer: verified,
+      is_approved: false,
+    })
+    .select()
+    .single();
+  if (error) throw toServiceError(error, 'Saving your review', 'This product no longer exists.');
+  return mapReviewRow(data);
 }
 
-export async function getAllReviews(): Promise<StoredReview[]> {
-  if (!isSupabaseAdminReady()) {
-    return Array.from(fallbackReviews.values()).flat();
-  }
-
+export async function getAllReviews(): Promise<AdminReview[]> {
   const { data, error } = await supabaseAdmin
     .from('product_reviews')
     .select('*')
     .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error('[reviews] getAllReviews failed:', error.message);
-    throw new Error('Could not load reviews.');
-  }
-  return (data || []).map(mapReviewRow);
+  if (error) throw toServiceError(error, 'Loading reviews');
+  return data.map((r: ReviewRow) => ({ ...mapReviewRow(r), isApproved: Boolean(r.is_approved) }));
 }
 
-export async function toggleReviewVerified(id: string, isVerified: boolean): Promise<boolean> {
-  try {
-    const { error } = await supabaseAdmin
-      .from('product_reviews')
-      .update({ is_verified_buyer: isVerified })
-      .eq('id', id);
-
-    if (error) console.error('[reviews] update/delete failed:', error.message);
-    return !error;
-  } catch (err) {
-    console.error('[reviews] update/delete failed:', err);
-    return false;
-  }
+/** Returns false when the review no longer exists. */
+export async function updateReview(id: string, changes: { isVerified?: boolean; isApproved?: boolean }): Promise<boolean> {
+  const row: Record<string, boolean> = {};
+  if (changes.isVerified !== undefined) row.is_verified_buyer = changes.isVerified;
+  if (changes.isApproved !== undefined) row.is_approved = changes.isApproved;
+  const { data, error } = await supabaseAdmin.from('product_reviews').update(row).eq('id', id).select('id');
+  if (error) throw toServiceError(error, 'Updating the review');
+  return data.length > 0;
 }
 
 export async function deleteReview(id: string): Promise<boolean> {
-  try {
-    const { error } = await supabaseAdmin
-      .from('product_reviews')
-      .delete()
-      .eq('id', id);
-
-    if (error) console.error('[reviews] update/delete failed:', error.message);
-    return !error;
-  } catch (err) {
-    console.error('[reviews] update/delete failed:', err);
-    return false;
-  }
+  const { data, error } = await supabaseAdmin.from('product_reviews').delete().eq('id', id).select('id');
+  if (error) throw toServiceError(error, 'Deleting the review');
+  return data.length > 0;
 }

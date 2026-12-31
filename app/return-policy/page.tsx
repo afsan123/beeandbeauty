@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { RotateCcw, ShieldAlert, CheckCircle2, MessageCircle, AlertCircle } from 'lucide-react';
+import { RotateCcw, ShieldAlert, CheckCircle2, MessageCircle } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {

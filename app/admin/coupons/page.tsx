@@ -5,6 +5,7 @@ import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import { CreateCouponModal } from '../../../components/admin/CreateCouponModal.tsx';
 import type { StoredCoupon } from '../../../lib/services/couponService.ts';
 import { formatPrice } from '../../../lib/formatters.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<StoredCoupon[]>([]);
@@ -21,8 +22,8 @@ export default function AdminCouponsPage() {
       if (!res.ok) throw new Error('Failed to load coupons');
       const data = await res.json();
       setCoupons(data.coupons || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading promotional coupons.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading promotional coupons.'));
     } finally {
       setIsLoading(false);
     }
@@ -43,13 +44,13 @@ export default function AdminCouponsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive: newStatus }),
       });
-      if (res.ok) {
-        setCoupons((prev) =>
-          prev.map((c) => (c.code === coupon.code ? { ...c, isActive: newStatus } : c))
-        );
-      }
-    } catch (err) {
-      console.error('Error toggling coupon status:', err);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not update the coupon.');
+      setCoupons((prev) =>
+        prev.map((c) => (c.code === coupon.code ? { ...c, isActive: newStatus } : c))
+      );
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Could not update the coupon.'));
     } finally {
       setUpdatingCode(null);
     }
@@ -63,11 +64,11 @@ export default function AdminCouponsPage() {
       const res = await fetch(`/api/admin/coupons/${identifier}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        setCoupons((prev) => prev.filter((c) => c.code !== coupon.code));
-      }
-    } catch (err) {
-      console.error('Error deleting coupon:', err);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not delete the coupon.');
+      setCoupons((prev) => prev.filter((c) => c.code !== coupon.code));
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Could not delete the coupon.'));
     }
   };
 

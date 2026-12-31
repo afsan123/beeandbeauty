@@ -1,3 +1,4 @@
+import type { DbRow } from './supabase/row.ts';
 import type { Product, Category, Shade, ProductBadge } from '../data/types.ts';
 import { generateSlug } from './slug.ts';
 
@@ -127,7 +128,7 @@ export function parseShadesString(val: string): Shade[] {
       const hexColor = parts[1] && parts[1].startsWith('#') ? parts[1] : '#B22222';
       const code = parts[2] || String(idx + 1).padStart(2, '0');
       const rawFamily = parts[3]?.toLowerCase();
-      const family: Shade['family'] = ['nude', 'red', 'pink', 'berry', 'brown', 'neutral', 'all'].includes(rawFamily as any)
+      const family: Shade['family'] = ['nude', 'red', 'pink', 'berry', 'brown', 'neutral', 'all'].includes(rawFamily as Shade['family'])
         ? (rawFamily as Shade['family'])
         : 'neutral';
 
@@ -142,7 +143,7 @@ export function parseShadesString(val: string): Shade[] {
     } else {
       // Plain comma-separated or single name
       const subTokens = token.split(',').map((s) => s.trim()).filter(Boolean);
-      subTokens.forEach((subName, subIdx) => {
+      subTokens.forEach((subName) => {
         shades.push({
           id: `shade-${shades.length + 1}`,
           name: subName,
@@ -161,7 +162,7 @@ export function parseShadesString(val: string): Shade[] {
 /**
  * Normalizes boolean values from strings (true/false, yes/no, 1/0).
  */
-function parseBoolean(val: any, defaultVal = false): boolean {
+function parseBoolean(val: unknown, defaultVal = false): boolean {
   if (typeof val === 'boolean') return val;
   if (!val) return defaultVal;
   const s = String(val).trim().toLowerCase();
@@ -173,7 +174,7 @@ function parseBoolean(val: any, defaultVal = false): boolean {
 /**
  * Normalizes price from string, stripping currency symbols like ৳, $, commas.
  */
-function parsePrice(val: any): number | null {
+function parsePrice(val: unknown): number | null {
   if (typeof val === 'number') return isNaN(val) ? null : val;
   if (!val) return null;
   const cleaned = String(val).replace(/[৳$,\s]/g, '');
@@ -389,10 +390,10 @@ export function parseProductCsv(
  * Parses raw JSON string or object array into normalized product rows.
  */
 export function parseProductJson(
-  jsonContent: string | any[],
+  jsonContent: string | unknown[],
   availableCategories: Category[] = []
 ): ParseResult {
-  let parsedArray: any[] = [];
+  let parsedArray: DbRow[] = [];
 
   if (typeof jsonContent === 'string') {
     try {
@@ -415,7 +416,7 @@ export function parseProductJson(
       };
     }
   } else if (Array.isArray(jsonContent)) {
-    parsedArray = jsonContent;
+    parsedArray = jsonContent as DbRow[];
   }
 
   const rows: ParsedProductRow[] = parsedArray.map((item, idx) => {

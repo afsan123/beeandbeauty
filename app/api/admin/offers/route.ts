@@ -4,6 +4,7 @@ import {
   getAllOffers,
   createOffer,
 } from '../../../../lib/services/limitedOfferService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,10 +15,10 @@ export async function GET() {
   try {
     const offers = await getAllOffers();
     return NextResponse.json({ offers });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching offers.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching offers.') },
+      { status: errorStatus(error) }
     );
   }
 }
@@ -43,10 +44,10 @@ export async function POST(request: Request) {
       offer: created,
       message: 'Offer created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating offer.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error creating offer.') },
+      { status: errorStatus(error) }
     );
   }
 }

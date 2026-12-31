@@ -34,11 +34,7 @@ export function OffersContent({ terms, initialOffers }: { terms: DeliveryTerms; 
   });
 
   useEffect(() => {
-    let isMounted = true;
     loadOffers();
-    return () => {
-      isMounted = false;
-    };
   }, [loadOffers]);
 
   const handleCopy = (code: string) => {

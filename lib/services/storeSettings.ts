@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { ServiceError } from './serviceError.ts';
+import { parseStoreSettings } from '../validation/storeSettings.ts';
 
 export interface StoreSettings {
   dhakaFee: number;
@@ -26,4 +27,25 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     nagadNumber: data.nagad_number || null,
     paymentInstructions: data.payment_instructions || null,
   };
+}
+
+export async function updateStoreSettings(input: unknown): Promise<StoreSettings> {
+  const next = parseStoreSettings(input);
+  const { error } = await supabaseAdmin
+    .from('store_settings')
+    .update({
+      dhaka_fee: next.dhakaFee,
+      outside_fee: next.outsideFee,
+      free_shipping_min: next.freeShippingMin,
+      outside_advance_required: next.outsideAdvanceRequired,
+      bkash_number: next.bkashNumber,
+      nagad_number: next.nagadNumber,
+      payment_instructions: next.paymentInstructions,
+    })
+    .eq('id', true);
+  if (error) {
+    console.error('[settings] save failed:', error.code, error.message);
+    throw new ServiceError('Could not save store settings right now.', 503, error.code);
+  }
+  return getStoreSettings();
 }

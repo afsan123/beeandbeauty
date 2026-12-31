@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { formatPrice } from '../../lib/formatters.ts';
 
 export interface CustomerIntelligence {
   totalCustomers: number;
@@ -29,7 +28,6 @@ interface ExecutiveCustomerLogisticsHubProps {
   zoneBreakdown: { dhaka: number; outside: number };
   paymentBreakdown: { cod: number; bkash: number; nagad: number };
   totalOrders: number;
-  freeShippingCount: number;
   freeShippingPercent: number;
 }
 
@@ -39,12 +37,8 @@ export function ExecutiveCustomerLogisticsHub({
   zoneBreakdown,
   paymentBreakdown,
   totalOrders,
-  freeShippingCount,
   freeShippingPercent,
 }: ExecutiveCustomerLogisticsHubProps) {
-  const digitalSettlementCount = paymentBreakdown.bkash + paymentBreakdown.nagad;
-  const digitalSettlementPercent =
-    totalOrders > 0 ? Math.round((digitalSettlementCount / totalOrders) * 100) : 0;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

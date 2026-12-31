@@ -45,7 +45,7 @@ export function parseOrderInput(
 
   const items = Array.isArray(input.items) ? input.items : [];
   const itemsValid = items.every(
-    (i: any) => typeof i?.productId === 'string' && Number.isInteger(i.quantity) && i.quantity > 0
+    (i: Partial<OrderInput['items'][number]> | null) => typeof i?.productId === 'string' && Number.isInteger(i.quantity) && Number(i.quantity) > 0
   );
   if (!items.length || !itemsValid) errors.items = 'Your bag is empty.';
 
@@ -71,7 +71,7 @@ export function parseOrderInput(
       advanceMethod: method,
       advanceTxnId: txn || undefined,
       couponCode: text(input.couponCode, 40) || undefined,
-      items: items.map((i: any) => ({ productId: i.productId, shadeId: i.shadeId || undefined, quantity: i.quantity })),
+      items: items.map((i: OrderInput['items'][number]) => ({ productId: i.productId, shadeId: i.shadeId || undefined, quantity: i.quantity })),
     },
   };
 }

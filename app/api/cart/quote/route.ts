@@ -2,7 +2,8 @@ import { quoteCart, type CartLineInput } from '../../../../lib/services/pricingS
 import { errorStatus } from '../../../../lib/services/serviceError.ts';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '../../../../lib/security/rateLimit.ts';
 
-function isLine(line: any): line is CartLineInput {
+function isLine(value: unknown): value is CartLineInput {
+  const line = value as Partial<CartLineInput> | null;
   return (
     typeof line?.productId === 'string' &&
     typeof line.quantity === 'number' &&
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     });
   }
 
-  const body: any = await req.json().catch(() => null);
+  const body = await req.json().catch(() => null);
   const zone = body?.zone ?? null;
   const coupon = body?.coupon ?? null;
   if (

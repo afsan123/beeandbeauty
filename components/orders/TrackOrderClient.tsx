@@ -2,18 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import {
-  Search,
-  Package,
-  Truck,
-  CheckCircle2,
-  Clock,
-  MessageCircle,
-  AlertCircle,
-  MapPin,
-  CreditCard,
-} from 'lucide-react';
+import { Search, Truck, CheckCircle2, MessageCircle, AlertCircle } from 'lucide-react';
 import { formatPrice } from '../../lib/formatters';
 import { ORDER_STATUS_LABELS } from '../../lib/orderStatus';
 import { trackOrder, type TrackedOrder } from '../../app/track-order/actions';

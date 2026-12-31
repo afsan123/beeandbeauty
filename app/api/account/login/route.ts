@@ -1,9 +1,10 @@
+import { enforceRateLimit } from '../../../../lib/security/sharedRateLimit.ts';
 import { NextResponse } from 'next/server.js';
-import { checkRateLimit, getClientIp, rateLimitResponse } from '../../../../lib/security/rateLimit.ts';
+import { getClientIp, rateLimitResponse } from '../../../../lib/security/rateLimit.ts';
 import { createServerSupabaseClient } from '../../../../lib/supabase/server.ts';
 
 export async function POST(request: Request) {
-  const limit = checkRateLimit(`account-login:${getClientIp(request)}`, 8, 15 * 60 * 1000);
+  const limit = await enforceRateLimit(`account-login:${getClientIp(request)}`, 8, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(rateLimitResponse(limit.retryAfterSeconds), { status: 429 });
   }
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, password } = await request.json();
+  const { email, password } = (await request.json().catch(() => null)) ?? {};
   if (!email || !password) {
     return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 });
   }

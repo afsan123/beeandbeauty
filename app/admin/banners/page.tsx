@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CreateBannerModal } from '../../../components/admin/CreateBannerModal';
 import type { BannerSlide } from '../../../lib/services/bannerService';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminBannersPage() {
   const [banners, setBanners] = useState<BannerSlide[]>([]);
@@ -22,8 +23,8 @@ export default function AdminBannersPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load banners');
       setBanners(data.banners || []);
-    } catch (err: any) {
-      setError(err.message || 'Error fetching banners');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Error fetching banners'));
     } finally {
       setLoading(false);
     }
@@ -46,8 +47,8 @@ export default function AdminBannersPage() {
       setBanners((prev) =>
         prev.map((b) => (b.id === banner.id ? data.banner : b))
       );
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -63,8 +64,8 @@ export default function AdminBannersPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete banner');
       setBanners((prev) => prev.filter((b) => b.id !== banner.id));
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }

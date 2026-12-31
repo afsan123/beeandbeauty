@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { Product } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { toServiceError } from './serviceError.ts';
@@ -10,7 +11,7 @@ export type ProductInput = Partial<Product> & { title: string; price: number };
 const SELECT = '*, brands(slug, name), product_inventory(stock_quantity, shades_stock)';
 const CATEGORY_MISSING = 'The selected category does not exist.';
 
-function mapProductRow(row: Record<string, any>): Product {
+function mapProductRow(row: DbRow): Product {
   const inventory = Array.isArray(row.product_inventory) ? row.product_inventory[0] : row.product_inventory;
   const stockQuantity = Number(inventory?.stock_quantity ?? 0);
   const shadesStock: Record<string, boolean> = inventory?.shades_stock ?? {};

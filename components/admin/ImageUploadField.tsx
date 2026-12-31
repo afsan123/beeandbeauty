@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface ImageUploadFieldProps {
   label: string;
@@ -60,8 +61,8 @@ export function ImageUploadField({
       }
 
       onChange(data.url);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error uploading image. Please try again.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error uploading image. Please try again.'));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {

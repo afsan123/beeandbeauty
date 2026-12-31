@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { Offer } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { revalidateStoreOffers } from './revalidateStore.ts';
@@ -9,7 +10,7 @@ export interface LimitedOffer extends Offer {
   createdAt?: string;
 }
 
-function mapOfferRow(row: Record<string, any>): LimitedOffer {
+function mapOfferRow(row: DbRow): LimitedOffer {
   return {
     id: row.id,
     code: row.code,

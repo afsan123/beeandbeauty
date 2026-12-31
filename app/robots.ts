@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { getSiteUrl } from '../lib/env.ts';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://beeandbeauty.online';
+const BASE_URL = getSiteUrl();
 
 export default function robots(): MetadataRoute.Robots {
   return {

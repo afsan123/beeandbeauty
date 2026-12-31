@@ -1,3 +1,4 @@
+import { enforceRateLimit } from '../../../../../lib/security/sharedRateLimit.ts';
 import { NextResponse } from 'next/server.js';
 import { cookies } from 'next/headers.js';
 import {
@@ -5,7 +6,7 @@ import {
   createAdminToken,
   SESSION_COOKIE_NAME,
 } from '../../../../../lib/services/adminAuth.ts';
-import { checkRateLimit, getClientIp, rateLimitResponse } from '../../../../../lib/security/rateLimit.ts';
+import { getClientIp, rateLimitResponse } from '../../../../../lib/security/rateLimit.ts';
 import { csrfFailureResponse, isSameOriginRequest } from '../../../../../lib/security/csrf.ts';
 
 export async function POST(request: Request) {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json(csrfFailureResponse(), { status: 403 });
   }
 
-  const limit = checkRateLimit(`admin-login:${getClientIp(request)}`, 5, 15 * 60 * 1000);
+  const limit = await enforceRateLimit(`admin-login:${getClientIp(request)}`, 5, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(rateLimitResponse(limit.retryAfterSeconds), {
       status: 429,

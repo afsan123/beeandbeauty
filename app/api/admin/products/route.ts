@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../lib/services/adminAuth.ts';
 import {
   getAllCatalogProducts,
@@ -18,9 +18,9 @@ export async function GET() {
   try {
     const products = await getAllCatalogProducts();
     return NextResponse.json({ products });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching catalog products.' },
+      { error: errorMessage(error, 'Error fetching catalog products.') },
       { status: errorStatus(error) }
     );
   }
@@ -47,9 +47,9 @@ export async function POST(request: Request) {
       product: created,
       message: 'Product created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating product.' },
+      { error: errorMessage(error, 'Error creating product.') },
       { status: errorStatus(error) }
     );
   }
@@ -84,9 +84,9 @@ export async function PATCH(request: Request) {
       product: updated,
       message: 'Product inventory updated.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating product inventory.' },
+      { error: errorMessage(error, 'Error updating product inventory.') },
       { status: errorStatus(error) }
     );
   }

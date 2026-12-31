@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Clock, CheckCircle2, Send, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Clock, CheckCircle2, Send, MessageCircle } from 'lucide-react';
 
 interface ContactFormData {
   fullName: string;

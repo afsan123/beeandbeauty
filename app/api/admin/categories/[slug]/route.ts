@@ -1,5 +1,6 @@
+import { isAdminGuardResponse, requireAdmin } from '../../../../../lib/security/requireAdmin.ts';
 import { NextResponse } from 'next/server.js';
-import { errorStatus } from '../../../../../lib/services/serviceError.ts';
+import { errorMessage, errorStatus } from '../../../../../lib/services/serviceError.ts';
 import { getCurrentAdminUser } from '../../../../../lib/services/adminAuth.ts';
 import {
   updateCategory,
@@ -28,9 +29,9 @@ export async function PUT(
       category: updated,
       message: 'Category updated successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error updating category.' },
+      { error: errorMessage(error, 'Error updating category.') },
       { status: errorStatus(error) }
     );
   }
@@ -40,10 +41,8 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
-  const user = await getCurrentAdminUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized executive access.' }, { status: 401 });
-  }
+  const guard = await requireAdmin(_request, { role: 'superadmin' });
+  if (isAdminGuardResponse(guard)) return guard.response;
 
   const { slug } = await context.params;
   try {
@@ -56,9 +55,9 @@ export async function DELETE(
       success: true,
       message: 'Category deleted successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error deleting category.' },
+      { error: errorMessage(error, 'Error deleting category.') },
       { status: errorStatus(error) }
     );
   }

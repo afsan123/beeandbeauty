@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { Category, FilterState, Product, SortOption } from '../../data/types';
 import { ProductCard } from './ProductCard';
 import { FilterSidebar } from './FilterSidebar';

@@ -1,9 +1,10 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { Category } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { toServiceError } from './serviceError.ts';
 import { revalidateStoreCategories } from './revalidateStore.ts';
 
-function mapCategoryRow(row: Record<string, any>): Category {
+function mapCategoryRow(row: DbRow): Category {
   return {
     id: row.id,
     slug: row.slug,

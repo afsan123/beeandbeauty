@@ -13,6 +13,7 @@ import { OrderDetailModal } from '../../components/admin/OrderDetailModal.tsx';
 import type { StoredOrder } from '../../lib/services/orderService.ts';
 import { formatPrice } from '../../lib/formatters.ts';
 import { subscribeToRealtimeOrders } from '../../lib/services/realtimeOrders.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface DashboardData {
   metrics: {
@@ -109,12 +110,6 @@ interface DashboardData {
       inStock: boolean;
       outShades: string[];
     }>;
-    systemHealth: {
-      database: string;
-      courierGateways: string;
-      paymentGateways: string;
-      smsHelpline: string;
-    };
   };
   recentOrders: StoredOrder[];
   recentInquiries: Array<{
@@ -163,8 +158,8 @@ export default function AdminDashboardPage() {
       }
       const json = await res.json();
       setData(json);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading dashboard.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading dashboard.'));
     } finally {
       setIsLoading(false);
     }
@@ -190,7 +185,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   const handleOrderUpdated = (updated: StoredOrder) => {
-    setSelectedOrder((updated as any)?.order || updated);
+    setSelectedOrder((updated as { order?: StoredOrder }).order || updated);
     fetchDashboardData();
   };
 
@@ -318,14 +313,6 @@ export default function AdminDashboardPage() {
             urgentInquiries={data.actionItems?.urgentInquiries || []}
             pendingBookings={data.actionItems?.pendingBookings || []}
             stockAlerts={data.actionItems?.stockAlerts || []}
-            systemHealth={
-              data.actionItems?.systemHealth || {
-                database: 'Supabase PostgreSQL Connected',
-                courierGateways: 'Steadfast & Pathao Ready',
-                paymentGateways: 'bKash & Nagad MFS Active',
-                smsHelpline: '+8801754502430',
-              }
-            }
             onSelectOrder={async (orderNum) => {
               try {
                 const res = await fetch(`/api/admin/orders/${orderNum}`);
@@ -342,7 +329,6 @@ export default function AdminDashboardPage() {
           {/* 2. Executive Sales Velocity & 7-Day Revenue Trend Chart */}
           <ExecutiveSalesAnalytics
             salesTrends={data.salesTrends || []}
-            totalRevenue={data.metrics.totalRevenue}
             totalOrders={data.metrics.totalOrders}
             aov={data.metrics.aov}
             basketSize={data.metrics.basketSize || 1.0}
@@ -383,7 +369,6 @@ export default function AdminDashboardPage() {
             zoneBreakdown={data.metrics.zoneBreakdown}
             paymentBreakdown={data.metrics.paymentBreakdown}
             totalOrders={data.metrics.totalOrders}
-            freeShippingCount={data.metrics.freeShippingCount || 0}
             freeShippingPercent={data.metrics.freeShippingPercent || 0}
           />
 

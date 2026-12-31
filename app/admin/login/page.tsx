@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation.js';
 import Link from 'next/link';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -30,8 +31,8 @@ export default function AdminLoginPage() {
 
       router.push('/admin');
       router.refresh();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Login failed. Please verify credentials.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Login failed. Please verify credentials.'));
     } finally {
       setIsLoading(false);
     }

@@ -18,3 +18,10 @@ describe('Content-Security-Policy', () => {
     }
   });
 });
+
+describe('script policy', () => {
+  it('does not allow eval outside local development', () => {
+    assert.doesNotMatch(buildCsp('https://abc.supabase.co'), /unsafe-eval/);
+    assert.match(buildCsp('https://abc.supabase.co', true), /unsafe-eval/);
+  });
+});

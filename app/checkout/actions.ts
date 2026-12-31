@@ -1,9 +1,10 @@
 'use server';
 
+import { enforceRateLimit } from '../../lib/security/sharedRateLimit.ts';
 import { headers } from 'next/headers';
 import { updateTag } from 'next/cache';
 import { STORE_TAGS } from '../../lib/cache/tags.ts';
-import { checkRateLimit, getClientIp } from '../../lib/security/rateLimit.ts';
+import { getClientIp } from '../../lib/security/rateLimit.ts';
 import { getCurrentCustomer } from '../../lib/supabase/server.ts';
 import { ORDER_FAILED, submitOrder, type PlacedOrder } from '../../lib/services/checkoutService.ts';
 import { parseOrderInput } from '../../lib/validation/order.ts';
@@ -11,7 +12,7 @@ import type { ActionResult } from '../../lib/actionResult.ts';
 
 export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrder>> {
   const ip = getClientIp(new Request('http://action', { headers: await headers() }));
-  if (!checkRateLimit(`orders:${ip}`, 8, 10 * 60 * 1000).ok) {
+  if (!(await enforceRateLimit(`orders:${ip}`, 8, 10 * 60 * 1000)).ok) {
     return { ok: false, code: 'limited', message: 'Too many attempts. Please wait a few minutes or order on WhatsApp.' };
   }
 

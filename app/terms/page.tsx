@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { FileText, Scale, Shield, AlertTriangle } from 'lucide-react';
+import {  } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {

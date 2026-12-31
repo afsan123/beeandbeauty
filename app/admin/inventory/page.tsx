@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import type { Product, Shade } from '../../../data/types.ts';
 import { formatPrice } from '../../../lib/formatters.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminInventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -22,8 +22,8 @@ export default function AdminInventoryPage() {
       if (!res.ok) throw new Error('Failed to load inventory data');
       const data = await res.json();
       setProducts(data.products || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading inventory.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading inventory.'));
     } finally {
       setIsLoading(false);
     }

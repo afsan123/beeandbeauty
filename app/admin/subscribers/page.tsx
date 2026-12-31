@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import type { StoredSubscriber } from '../../../lib/services/newsletterService.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminSubscribersPage() {
   const [subscribers, setSubscribers] = useState<StoredSubscriber[]>([]);
@@ -18,8 +19,8 @@ export default function AdminSubscribersPage() {
       if (!res.ok) throw new Error('Failed to load subscribers');
       const data = await res.json();
       setSubscribers(data.subscribers || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading VIP subscribers.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading VIP subscribers.'));
     } finally {
       setIsLoading(false);
     }

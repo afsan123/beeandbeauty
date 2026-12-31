@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 // Coupon records for the admin panel. Discounts are calculated by the database (quote_cart).
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { toServiceError } from './serviceError.ts';
@@ -14,7 +15,7 @@ export interface StoredCoupon {
   createdAt?: string;
 }
 
-const toCoupon = (row: any): StoredCoupon => ({
+const toCoupon = (row: DbRow): StoredCoupon => ({
   id: row.id,
   code: row.code,
   discountType: row.discount_type,

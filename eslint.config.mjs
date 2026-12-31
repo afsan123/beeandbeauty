@@ -5,6 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // The load-on-mount screens set state from their fetch helpers. Kept visible as
+  // warnings until those screens are moved to a shared data-loading hook.
+  { rules: { 'react-hooks/set-state-in-effect': 'warn' } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

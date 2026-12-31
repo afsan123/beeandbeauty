@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { BannerSlide } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { toServiceError } from './serviceError.ts';
@@ -5,7 +6,7 @@ import { revalidateStoreBanners } from './revalidateStore.ts';
 
 export type { BannerSlide };
 
-function mapBannerRow(row: Record<string, any>): BannerSlide {
+function mapBannerRow(row: DbRow): BannerSlide {
   const mediaUrl = row.media_url || row.image_url || undefined;
   return {
     id: row.id,

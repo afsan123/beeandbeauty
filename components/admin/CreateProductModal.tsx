@@ -6,6 +6,7 @@ import { generateSlug } from '../../lib/slug.ts';
 import { formatPrice } from '../../lib/formatters.ts';
 import { ImageUploadField } from './ImageUploadField.tsx';
 import { stockToSave } from '../../lib/stockEdit.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateProductModalProps {
   isOpen: boolean;
@@ -243,8 +244,8 @@ export function CreateProductModal({
 
       onSaved(data.product);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error saving product.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error saving product.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -680,7 +681,7 @@ export function CreateProductModal({
                 />
                 <select
                   value={newShadeFamily}
-                  onChange={(e) => setNewShadeFamily(e.target.value as any)}
+                  onChange={(e) => setNewShadeFamily(e.target.value as Shade['family'])}
                   className="rounded-lg border border-stone-200 px-1 py-1 text-[11px] bg-white"
                 >
                   <option value="red">Red</option>

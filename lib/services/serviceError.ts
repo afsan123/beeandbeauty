@@ -43,3 +43,8 @@ export function toServiceError(
 export function errorStatus(err: unknown, fallback = 500): number {
   return err instanceof ServiceError ? err.status : fallback;
 }
+
+/** The message of a caught value, or the fallback when it is not an Error. */
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}

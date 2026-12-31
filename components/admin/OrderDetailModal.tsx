@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import type { StoredOrder } from '../../lib/services/orderService.ts';
 import { formatPrice } from '../../lib/formatters.ts';
 import { ORDER_STATUS_LABELS } from '../../lib/orderStatus.ts';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface OrderDetailModalProps {
   order: StoredOrder | null;
@@ -19,7 +20,7 @@ export function OrderDetailModal({
   onOrderUpdated,
 }: OrderDetailModalProps) {
   // Gracefully resolve both raw StoredOrder and { order: StoredOrder } API wrappers
-  const resolvedOrder: StoredOrder | null = (order as any)?.order ? (order as any).order : order;
+  const resolvedOrder: StoredOrder | null = (order as { order?: StoredOrder } | null)?.order ?? order;
 
   const [selectedStatus, setSelectedStatus] = useState<StoredOrder['orderStatus'] | ''>('');
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<StoredOrder['paymentStatus'] | ''>('');
@@ -65,8 +66,8 @@ export function OrderDetailModal({
       setSaveSuccess(true);
       onOrderUpdated(data.order || data);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error updating order.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error updating order.'));
     } finally {
       setIsSaving(false);
     }
@@ -84,8 +85,8 @@ export function OrderDetailModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to update order');
       onOrderUpdated(data.order);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error updating order.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error updating order.'));
     } finally {
       setIsSaving(false);
     }
@@ -161,7 +162,7 @@ export function OrderDetailModal({
                 </label>
                 <select
                   value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value as any)}
+                  onChange={(e) => setSelectedStatus(e.target.value as StoredOrder['orderStatus'])}
                   className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium focus:border-[var(--bb-plum)] focus:outline-none"
                 >
                   <option value="pending">New</option>
@@ -180,7 +181,7 @@ export function OrderDetailModal({
                 </label>
                 <select
                   value={selectedPaymentStatus}
-                  onChange={(e) => setSelectedPaymentStatus(e.target.value as any)}
+                  onChange={(e) => setSelectedPaymentStatus(e.target.value as StoredOrder['paymentStatus'])}
                   className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium focus:border-[var(--bb-plum)] focus:outline-none"
                 >
                   <option value="pending">Pending</option>

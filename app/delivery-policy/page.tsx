@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { Truck, Clock, ShieldCheck, MapPin, AlertCircle, Phone } from 'lucide-react';
+import { Truck, Clock, Phone } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 import { getCachedDeliveryTerms } from '../../lib/cache/storefront';
 import { dhakaDelivery, freeDeliverySummary, outsideDelivery } from '../../lib/deliveryText';

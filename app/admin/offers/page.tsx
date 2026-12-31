@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CreateOfferModal } from '../../../components/admin/CreateOfferModal';
 import { formatPrice } from '../../../lib/formatters';
 import type { LimitedOffer } from '../../../lib/services/limitedOfferService';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminOffersPage() {
   const [offers, setOffers] = useState<LimitedOffer[]>([]);
@@ -24,8 +25,8 @@ export default function AdminOffersPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load offers');
       setOffers(data.offers || []);
-    } catch (err: any) {
-      setError(err.message || 'Error fetching offers');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Error fetching offers'));
     } finally {
       setLoading(false);
     }
@@ -48,8 +49,8 @@ export default function AdminOffersPage() {
       setOffers((prev) =>
         prev.map((o) => (o.id === offer.id ? data.offer : o))
       );
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -65,8 +66,8 @@ export default function AdminOffersPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete offer');
       setOffers((prev) => prev.filter((o) => o.id !== offer.id));
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      alert(errorMessage(err, 'Something went wrong.'));
     } finally {
       setActionLoadingId(null);
     }

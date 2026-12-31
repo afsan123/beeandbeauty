@@ -1,3 +1,4 @@
+import type { DbRow } from './supabase/row.ts';
 // The price of a cart as the database computed it. Safe to import in the browser.
 export type Zone = 'dhaka' | 'outside';
 
@@ -33,9 +34,9 @@ export interface Quote {
 
 const amount = (value: unknown): number | null => (value == null ? null : Number(value));
 
-export function toQuote(raw: any, freeShippingMin: number | null): Quote {
+export function toQuote(raw: DbRow, freeShippingMin: number | null): Quote {
   return {
-    items: (raw.items ?? []).map((line: any): QuoteLine => ({
+    items: (raw.items ?? []).map((line: DbRow): QuoteLine => ({
       productId: line.product_id,
       shadeId: line.shade_id,
       title: line.title,

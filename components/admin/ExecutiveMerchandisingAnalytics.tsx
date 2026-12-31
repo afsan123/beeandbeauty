@@ -36,27 +36,6 @@ export function ExecutiveMerchandisingAnalytics({
   categoryBreakdown = [],
   totalCatalogProducts,
 }: ExecutiveMerchandisingAnalyticsProps) {
-  // Category color map for luxury aesthetics
-  const getCategoryColor = (slug: string) => {
-    switch (slug) {
-      case 'lips':
-        return 'bg-[#C2188B] text-white';
-      case 'face':
-        return 'bg-[#E5A93C] text-stone-900';
-      case 'eyes':
-        return 'bg-[#6A1B6D] text-white';
-      case 'skincare':
-        return 'bg-[#3E6351] text-white';
-      case 'nails':
-        return 'bg-[#A31621] text-white';
-      case 'kits':
-        return 'bg-[#D4AF37] text-stone-900';
-      case 'under499':
-        return 'bg-stone-800 text-white';
-      default:
-        return 'bg-stone-500 text-white';
-    }
-  };
 
   const getCategoryBarColor = (slug: string) => {
     switch (slug) {

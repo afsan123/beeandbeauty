@@ -1,3 +1,4 @@
+import type { DbRow } from '../supabase/row.ts';
 import type { StudioTutorial } from '../../data/types.ts';
 import { supabaseAdmin } from '../supabase/admin.ts';
 import { toServiceError } from './serviceError.ts';
@@ -18,7 +19,7 @@ export interface StudioBooking {
   createdAt: string;
 }
 
-function mapTutorialRow(row: Record<string, any>): StudioTutorial {
+function mapTutorialRow(row: DbRow): StudioTutorial {
   return {
     id: row.id,
     title: row.title,
@@ -35,7 +36,7 @@ function mapTutorialRow(row: Record<string, any>): StudioTutorial {
   };
 }
 
-function mapBookingRow(row: Record<string, any>): StudioBooking {
+function mapBookingRow(row: DbRow): StudioBooking {
   return {
     id: row.id,
     clientName: row.client_name,

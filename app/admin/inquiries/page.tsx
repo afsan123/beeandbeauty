@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdminHeader } from '../../../components/admin/AdminHeader.tsx';
 import type { StoredInquiry } from '../../../lib/services/inquiryService.ts';
+import { errorMessage } from '../../../lib/services/serviceError.ts';
 
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<StoredInquiry[]>([]);
@@ -22,8 +23,8 @@ export default function AdminInquiriesPage() {
       if (!res.ok) throw new Error('Failed to load inquiries');
       const data = await res.json();
       setInquiries(data.inquiries || []);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error loading inquiries.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error loading inquiries.'));
     } finally {
       setIsLoading(false);
     }
@@ -43,13 +44,13 @@ export default function AdminInquiriesPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (res.ok) {
-        setInquiries((prev) =>
-          prev.map((i) => (i.id === inquiry.id ? { ...i, status: newStatus } : i))
-        );
-      }
-    } catch (err) {
-      console.error('Error updating inquiry status:', err);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not update the inquiry.');
+      setInquiries((prev) =>
+        prev.map((i) => (i.id === inquiry.id ? { ...i, status: newStatus } : i))
+      );
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Could not update the inquiry.'));
     }
   };
 
@@ -172,7 +173,7 @@ export default function AdminInquiriesPage() {
                   <select
                     value={inquiry.status}
                     onChange={(e) =>
-                      handleUpdateStatus(inquiry, e.target.value as any)
+                      handleUpdateStatus(inquiry, e.target.value as StoredInquiry['status'])
                     }
                     className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold focus:outline-none"
                   >

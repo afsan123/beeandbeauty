@@ -4,6 +4,7 @@ import {
   getAllBanners,
   createBanner,
 } from '../../../../lib/services/bannerService.ts';
+import { errorMessage, errorStatus } from '../../../../lib/services/serviceError.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -14,10 +15,10 @@ export async function GET() {
   try {
     const banners = await getAllBanners();
     return NextResponse.json({ banners });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error fetching banners.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error fetching banners.') },
+      { status: errorStatus(error) }
     );
   }
 }
@@ -43,10 +44,10 @@ export async function POST(request: Request) {
       banner: created,
       message: 'Banner created successfully.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || 'Error creating banner.' },
-      { status: 500 }
+      { error: errorMessage(error, 'Error creating banner.') },
+      { status: errorStatus(error) }
     );
   }
 }

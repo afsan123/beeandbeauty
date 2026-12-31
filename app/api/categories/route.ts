@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server.js';
 import { getAllCategories } from '../../../lib/services/categoryService.ts';
+import { errorMessage, errorStatus } from '../../../lib/services/serviceError.ts';
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const refresh = searchParams.get('refresh') === 'true';
-
     const categories = await getAllCategories();
 
     const res = NextResponse.json({
@@ -16,10 +14,10 @@ export async function GET(request: Request) {
 
     res.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     return res;
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error?.message || 'Error fetching store categories.' },
-      { status: 500 }
+      { success: false, error: errorMessage(error, 'Error fetching store categories.') },
+      { status: errorStatus(error) }
     );
   }
 }

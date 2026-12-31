@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { LimitedOffer } from '../../lib/services/limitedOfferService';
+import { errorMessage } from '../../lib/services/serviceError.ts';
 
 interface CreateOfferModalProps {
   isOpen: boolean;
@@ -99,8 +100,8 @@ export function CreateOfferModal({
 
       onSaved(data.offer);
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error saving offer.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Error saving offer.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -192,7 +193,7 @@ export function CreateOfferModal({
               <label className="block font-bold text-stone-700 mb-1">Discount Type *</label>
               <select
                 value={discountType}
-                onChange={(e) => setDiscountType(e.target.value as any)}
+                onChange={(e) => setDiscountType(e.target.value as typeof discountType)}
                 className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs focus:border-[var(--bb-plum)] outline-none font-medium"
               >
                 <option value="percentage">Percentage Off (%)</option>
