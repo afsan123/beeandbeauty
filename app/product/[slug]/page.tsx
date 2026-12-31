@@ -12,6 +12,7 @@ import {
   getCachedCatalogProducts,
   getCachedDeliveryTerms,
 } from '../../../lib/cache/storefront';
+import { BASE_OPEN_GRAPH } from '../../../lib/seo';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -40,7 +41,10 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title: `${product.title} - ${product.subtitle} | Bee&Beauty`,
     description: product.shortDescription,
+    alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
+      ...BASE_OPEN_GRAPH,
+      ...(product.images.primary && { images: [{ url: product.images.primary, alt: product.title }] }),
       title: product.title,
       description: product.shortDescription,
     },

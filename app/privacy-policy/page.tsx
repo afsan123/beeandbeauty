@@ -5,6 +5,7 @@ import {  } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/privacy-policy' },
   title: 'Privacy Policy | Bee & Beauty Bangladesh',
   description:
     'Bee & Beauty customer privacy policy, personal data protection, order details handling, and courier data sharing.',

@@ -16,6 +16,8 @@ import {
 } from '../lib/cache/storefront';
 import { homeFallbackProducts } from '../lib/catalogQueries';
 
+export const metadata = { alternates: { canonical: '/' } };
+
 export default async function HomePage() {
   const [banners, products, campaign, reviews, lessons, terms] = await Promise.all([
     getCachedActiveBanners(),

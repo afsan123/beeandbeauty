@@ -5,6 +5,7 @@ import { RotateCcw, ShieldAlert, CheckCircle2, MessageCircle } from 'lucide-reac
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/return-policy' },
   title: 'Return & Refund Policy | Bee & Beauty Bangladesh',
   description:
     'Bee & Beauty return and refund policy: proposed 3-day reporting window for damaged, defective, or incorrect cosmetics items.',

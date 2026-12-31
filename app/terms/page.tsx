@@ -5,6 +5,7 @@ import {  } from 'lucide-react';
 import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/terms' },
   title: 'Terms & Conditions | Bee & Beauty Bangladesh',
   description:
     'Bee & Beauty terms of service, customer agreement, ordering guidelines, and website conditions in Bangladesh.',

@@ -19,14 +19,17 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ShopPageProps): Promise<Metadata> {
   const { category: categorySlug } = await params;
+  const alternates = { canonical: `/shop/${categorySlug}` };
   if (categorySlug === 'all') {
     return {
+      alternates,
       title: 'All products | Bee & Beauty',
       description: 'All products at Bee & Beauty, priced in taka.',
     };
   }
   if (categorySlug === 'under499') {
     return {
+      alternates,
       title: 'Under ৳499 | Bee & Beauty',
       description: 'Products priced under ৳499 at Bee & Beauty.',
     };
@@ -38,6 +41,7 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
     };
   }
   return {
+    alternates,
     title: `${category.name} | Bee & Beauty`,
     description: category.description,
   };

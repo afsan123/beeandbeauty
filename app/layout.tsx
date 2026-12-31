@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
+import { getSiteUrl } from '../lib/env.ts';
+import { BASE_OPEN_GRAPH } from '../lib/seo.ts';
 import { CartProvider } from '../store/cart.tsx';
 import { WishlistProvider } from '../store/wishlist.tsx';
 import { StorefrontWrapper } from '../components/layout/StorefrontWrapper.tsx';
@@ -13,6 +16,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  openGraph: BASE_OPEN_GRAPH,
+  twitter: { card: 'summary_large_image' },
   title: 'Bee & Beauty | Skincare and beauty in Bangladesh',
   description:
     'Skincare and beauty, ordered online. Delivery inside Dhaka in 24 hours and across Bangladesh in 48 hours.',
@@ -65,6 +71,7 @@ export default function RootLayout({
             <StorefrontWrapper>{children}</StorefrontWrapper>
           </WishlistProvider>
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import { getCachedDeliveryTerms } from '../../lib/cache/storefront';
 import { dhakaDelivery, freeDeliverySummary, outsideDelivery } from '../../lib/deliveryText';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/delivery-policy' },
   title: 'Delivery Policy | Bee & Beauty Bangladesh',
   description:
     'Bee & Beauty delivery timelines, target 24h inside Dhaka and 48h outside Dhaka, courier tracking, and delivery terms in Bangladesh.',

@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 
-export const metadata = { title: 'About us | Bee & Beauty' };
+export const metadata = { title: 'About us | Bee & Beauty', alternates: { canonical: '/about' } };
 
 export default function AboutPage() {
   return (
