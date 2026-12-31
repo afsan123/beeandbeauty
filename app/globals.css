@@ -2,6 +2,12 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Point the font-sans and font-serif classes at the brand fonts. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
+}
+
 @layer base {
   html {
     font-family: var(--font-body);

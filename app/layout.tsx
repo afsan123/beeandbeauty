@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     'Nature refined',
     'cosmetics Bangladesh',
     'luxury makeup Dhaka',
-    'velvet matte lipstick',
     'clean skincare Bangladesh',
     'bKash cosmetics',
     'Cash on delivery beauty',

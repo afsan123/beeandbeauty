@@ -11,7 +11,7 @@ export interface SortDropdownProps {
 export function SortDropdown({ value, onChange }: SortDropdownProps) {
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="sort-select" className="text-xs font-bold uppercase tracking-wider text-neutral-500 shrink-0">
+      <label htmlFor="sort-select" className="sr-only sm:not-sr-only text-xs font-bold uppercase tracking-wider text-neutral-500 shrink-0">
         Sort By:
       </label>
       <select

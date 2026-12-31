@@ -118,7 +118,7 @@ export function CartDrawer() {
             Your Shopping Bag Is Empty
           </h3>
           <p className="text-xs text-neutral-500 mt-1 max-w-xs leading-relaxed">
-            Discover our luxury formulas, velvet mattes, and radiant essentials.
+            Browse the shop and add something you like.
           </p>
           <Link
             href="/shop/all"

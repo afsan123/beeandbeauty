@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { Category, FilterState, Product, SortOption } from '../../data/types';
@@ -8,7 +9,7 @@ import { ProductCard } from './ProductCard';
 import { FilterSidebar } from './FilterSidebar';
 import { SortDropdown } from './SortDropdown';
 import { Pagination } from './Pagination';
-import { filterProducts, sortProducts } from '../../lib/filters';
+import { filterProducts, sortProducts, priceCeiling } from '../../lib/filters';
 import { Drawer } from '../ui/Drawer';
 import { useStorefrontRealtime } from '../../lib/services/realtimeStorefront.ts';
 
@@ -53,7 +54,7 @@ export function ShopClient({
     category: categorySlug === 'all' || categorySlug === 'under499' ? undefined : categorySlug,
     inStockOnly: false,
     minPrice: 0,
-    maxPrice: categorySlug === 'under499' ? 499 : 3500,
+    maxPrice: categorySlug === 'under499' ? 499 : priceCeiling(allProducts),
     ratingMin: 0,
     badge: undefined,
   });
@@ -61,6 +62,11 @@ export function ShopClient({
   const [sortOption, setSortOption] = useState<SortOption>('featured');
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  const applyUrlBadge = useCallback((badge: string) => {
+    setFilters((current) => ({ ...current, badge }));
+    setCurrentPage(1);
+  }, []);
 
   // Compute filtered & sorted products
   const filteredProducts = useMemo(() => {
@@ -88,7 +94,7 @@ export function ShopClient({
       category: categorySlug === 'all' || categorySlug === 'under499' ? undefined : categorySlug,
       inStockOnly: false,
       minPrice: 0,
-      maxPrice: categorySlug === 'under499' ? 499 : 3500,
+      maxPrice: categorySlug === 'under499' ? 499 : priceCeiling(allProducts),
       ratingMin: 0,
       badge: undefined,
     });
@@ -97,21 +103,25 @@ export function ShopClient({
 
   const pageTitle =
     categorySlug === 'all'
-      ? 'All Cosmetics & Formulas'
+      ? 'All products'
       : categorySlug === 'under499'
-      ? 'Under ৳499 Value Store'
+      ? 'Under ৳499'
       : initialCategory?.name || 'Cosmetics Collection';
 
   const pageDescription =
     categorySlug === 'all'
-      ? 'Explore the complete Bee&Beauty collection, from cult-favorite velvet lipsticks to skincare-infused serum foundations.'
+      ? 'Everything in the shop, priced in taka.'
       : categorySlug === 'under499'
-      ? 'Everyday cosmetics, mini sizes, and vanity staples priced under ৳499 without sacrificing prestige quality.'
-      : initialCategory?.description ||
-        'Formulated with pure botanical royal jelly and tailored undertones.';
+      ? 'Products priced under ৳499.'
+      : initialCategory?.description;
 
   return (
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 md:py-12">
+      {/* Read in its own boundary so the product grid stays in the static page. */}
+      <Suspense fallback={null}>
+        <BadgeFromUrl onBadge={applyUrlBadge} />
+      </Suspense>
+
       {/* Breadcrumbs */}
       <nav className="text-[11px] text-neutral-500 uppercase tracking-widest flex items-center gap-1.5 mb-6">
         <Link href="/" className="hover:text-black">
@@ -154,6 +164,7 @@ export function ShopClient({
         {/* Desktop Filter Sidebar */}
         <div className="hidden lg:block w-64 shrink-0 bg-[#FFF9F5] p-5 rounded-[2px] border border-[#F0E6DD]">
           <FilterSidebar
+            priceMax={priceCeiling(allProducts)}
             categories={allCategories}
             filters={filters}
             onChange={handleFilterChange}
@@ -206,6 +217,7 @@ export function ShopClient({
         side="left"
       >
         <FilterSidebar
+            priceMax={priceCeiling(allProducts)}
             categories={allCategories}
           filters={filters}
           onChange={(newFilters) => {
@@ -229,4 +241,12 @@ export function ShopClient({
       </Drawer>
     </div>
   );
+}
+
+function BadgeFromUrl({ onBadge }: { onBadge: (badge: string) => void }) {
+  const badge = useSearchParams().get('badge');
+  useEffect(() => {
+    if (badge) onBadge(badge);
+  }, [badge, onBadge]);
+  return null;
 }

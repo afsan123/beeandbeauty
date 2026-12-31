@@ -178,9 +178,10 @@ export function ProductCard({ product, className }: ProductCardProps) {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="w-full mt-2 bg-[#6A1B6D] hover:bg-[#521354] text-white text-[11px] font-semibold uppercase tracking-[0.12em] py-2.5 rounded-[2px] transition-colors cursor-pointer active:scale-[0.99] shadow-2xs"
+          disabled={!product.inStock}
+          className="disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed w-full mt-2 bg-[#6A1B6D] hover:bg-[#521354] text-white text-[11px] font-semibold uppercase tracking-[0.12em] py-2.5 rounded-[2px] transition-colors cursor-pointer active:scale-[0.99] shadow-2xs"
         >
-          Add to Bag
+          {product.inStock ? 'Add to Bag' : 'Out of Stock'}
         </button>
       </div>
     </div>

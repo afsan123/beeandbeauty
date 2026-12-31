@@ -86,7 +86,7 @@ async function ProductContent({ params }: ProductPageProps) {
       <RelatedProducts
         products={relatedProducts}
         title="Complete The Look"
-        subtitle="Formulas paired by our beauty artists to complement this finish."
+        subtitle="More from the shop."
       />
 
       {/* Customer Reviews & Verified Buyer Ratings */}
