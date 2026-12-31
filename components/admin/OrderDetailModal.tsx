@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import type { StoredOrder } from '../../lib/services/orderService.ts';
 import { formatPrice } from '../../lib/formatters.ts';
+import { ORDER_STATUS_LABELS } from '../../lib/orderStatus.ts';
 
 interface OrderDetailModalProps {
   order: StoredOrder | null;
@@ -71,6 +72,25 @@ export function OrderDetailModal({
     }
   };
 
+  const handleAdvanceReceived = async () => {
+    setIsSaving(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch(`/api/admin/orders/${resolvedOrder.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ advanceReceived: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update order');
+      onOrderUpdated(data.order);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error updating order.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const cleanPhoneForWhatsApp = (phone?: string | null) => {
     if (!phone) return '8801754502430';
     const raw = String(phone).replace(/[\s\-\+]/g, '');
@@ -84,7 +104,7 @@ export function OrderDetailModal({
 
     const customerName = resolvedOrder.customerName || 'Valued Customer';
     const orderNumber = resolvedOrder.orderNumber || '';
-    const statusText = selectedStatus || resolvedOrder.orderStatus || 'confirmed';
+    const statusText = ORDER_STATUS_LABELS[resolvedOrder.orderStatus];
     const targetTimeline = resolvedOrder.targetDelivery || 'Standard Delivery';
     const totalAmount = resolvedOrder.totalAmount || 0;
     const paymentMethod = (resolvedOrder.paymentMethod || 'COD').toUpperCase();
@@ -144,10 +164,10 @@ export function OrderDetailModal({
                   onChange={(e) => setSelectedStatus(e.target.value as any)}
                   className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium focus:border-[var(--bb-plum)] focus:outline-none"
                 >
-                  <option value="pending">Pending (Review)</option>
+                  <option value="pending">New</option>
                   <option value="confirmed">Confirmed</option>
-                  <option value="processing">Processing (Packaging)</option>
-                  <option value="shipped">Shipped (With Courier)</option>
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Dispatched</option>
                   <option value="delivered">Delivered</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
@@ -176,7 +196,7 @@ export function OrderDetailModal({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. ST-2026-98124"
+                  placeholder="Code from the courier"
                   value={trackingCode}
                   onChange={(e) => setTrackingCode(e.target.value)}
                   className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium focus:border-[var(--bb-plum)] focus:outline-none"
@@ -218,6 +238,28 @@ export function OrderDetailModal({
               </a>
             </div>
           </div>
+
+          {resolvedOrder.advanceDue > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50/50 p-4 text-xs">
+              <p className="text-stone-800">
+                Delivery advance <strong>{formatPrice(resolvedOrder.advanceDue)}</strong> by{' '}
+                <strong className="uppercase">{resolvedOrder.advanceMethod}</strong>, transaction ID{' '}
+                <strong className="font-mono select-all">{resolvedOrder.advanceTxnId}</strong>
+              </p>
+              {resolvedOrder.advanceReceivedAt ? (
+                <span className="font-bold text-emerald-700">Advance received</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAdvanceReceived}
+                  disabled={isSaving || resolvedOrder.orderStatus === 'cancelled'}
+                  className="rounded-lg bg-[var(--bb-plum)] px-4 py-2 font-semibold text-white disabled:opacity-50"
+                >
+                  Mark advance received
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Customer & Shipping Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -330,7 +372,7 @@ export function OrderDetailModal({
                 <span className="text-[var(--bb-plum)] font-serif">{formatPrice(resolvedOrder.totalAmount || 0)}</span>
               </div>
               <div className="text-[11px] text-right text-stone-500 pt-0.5">
-                Paid via <span className="font-bold uppercase">{resolvedOrder.paymentMethod || 'COD'}</span> ({resolvedOrder.paymentStatus || 'pending'})
+                <span className="font-bold uppercase">{resolvedOrder.paymentMethod || 'COD'}</span> ({resolvedOrder.paymentStatus || 'pending'})
               </div>
             </div>
           </div>

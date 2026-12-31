@@ -11,6 +11,8 @@ import { getAllCategories } from '../../../../lib/services/categoryService.ts';
 import { getAllBookings } from '../../../../lib/services/studioService.ts';
 import { getAllBanners } from '../../../../lib/services/bannerService.ts';
 import { getAllOffers } from '../../../../lib/services/limitedOfferService.ts';
+import { getStoreSettings } from '../../../../lib/services/storeSettings.ts';
+import { formatPrice } from '../../../../lib/formatters.ts';
 
 export async function GET() {
   const user = await getCurrentAdminUser();
@@ -63,11 +65,12 @@ export async function GET() {
       categoryRevenueMap.set(cat.slug, { revenue: 0, unitsSold: 0 });
     });
 
+    const settings = await getStoreSettings();
     let freeShippingOrdersCount = 0;
 
     allOrders.forEach((order) => {
       if (order.orderStatus !== 'cancelled') {
-        if (order.subtotal >= 2500 || order.shippingFee === 0) {
+        if (order.shippingFee === 0) {
           freeShippingOrdersCount++;
         }
 
@@ -249,8 +252,8 @@ export async function GET() {
         shippedCount: metrics.shippedCount,
         deliveredCount: metrics.deliveredCount,
         cancelledCount: metrics.cancelledCount,
-        slaInsideDhaka: '24h Target (৳70)',
-        slaOutsideDhaka: '48h Target (৳130)',
+        slaInsideDhaka: `24h Target (${formatPrice(settings.dhakaFee)})`,
+        slaOutsideDhaka: `48h Target (${formatPrice(settings.outsideFee)})`,
       },
       actionItems: {
         urgentOrders,

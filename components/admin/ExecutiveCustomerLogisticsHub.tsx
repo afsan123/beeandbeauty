@@ -112,7 +112,7 @@ export function ExecutiveCustomerLogisticsHub({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#3E6351]">
                   Inside Dhaka (24h)
                 </span>
-                <span className="text-xs font-semibold text-[#3E6351]">৳70</span>
+                <span className="text-xs font-semibold text-[#3E6351]">{fulfillmentPipeline.slaInsideDhaka}</span>
               </div>
               <p className="text-xl font-bold font-serif text-[#2B473A]">
                 {zoneBreakdown.dhaka} Orders
@@ -125,7 +125,7 @@ export function ExecutiveCustomerLogisticsHub({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--bb-plum)]">
                   Outside Dhaka (48h)
                 </span>
-                <span className="text-xs font-semibold text-[var(--bb-plum)]">৳130</span>
+                <span className="text-xs font-semibold text-[var(--bb-plum)]">{fulfillmentPipeline.slaOutsideDhaka}</span>
               </div>
               <p className="text-xl font-bold font-serif text-[var(--bb-plum)]">
                 {zoneBreakdown.outside} Orders
@@ -139,8 +139,7 @@ export function ExecutiveCustomerLogisticsHub({
             <div className="flex items-center gap-2">
               <span className="text-base">🚚</span>
               <div>
-                <strong className="text-stone-900">Free Delivery Tier:</strong>
-                <span className="text-stone-600 ml-1">Orders ৳2,500+ nationwide</span>
+                <strong className="text-stone-900">Orders delivered free</strong>
               </div>
             </div>
             <span className="font-bold text-[#3E6351] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">

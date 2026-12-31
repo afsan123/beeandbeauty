@@ -7,6 +7,7 @@ import { ProductInfo } from '../../../components/product/ProductInfo';
 import { OfferAccordion } from '../../../components/product/OfferAccordion';
 import { RelatedProducts } from '../../../components/product/RelatedProducts';
 import { ProductReviewsSection } from '../../../components/product/ProductReviewsSection';
+import { getCachedDeliveryTerms } from '../../../lib/cache/storefront';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -45,9 +46,10 @@ async function ProductContent({ params }: ProductPageProps) {
     notFound();
   }
 
-  const [offers, relatedProducts] = await Promise.all([
+  const [offers, relatedProducts, terms] = await Promise.all([
     catalogRepository.getOffers(),
     catalogRepository.getRelatedProducts(product.id, 4),
+    getCachedDeliveryTerms(),
   ]);
 
   return (
@@ -65,8 +67,8 @@ async function ProductContent({ params }: ProductPageProps) {
 
         {/* Product Info & Offer Accordion column */}
         <div className="lg:col-span-6 flex flex-col gap-6">
-          <ProductInfo product={product} />
-          <OfferAccordion product={product} offers={offers} />
+          <ProductInfo product={product} terms={terms} />
+          <OfferAccordion product={product} offers={offers} terms={terms} />
         </div>
       </div>
 

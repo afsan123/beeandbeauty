@@ -3,7 +3,6 @@ import { catalogRepository } from '../data/mock/mockRepository';
 import { HeroCarousel } from '../components/home/HeroCarousel';
 import { CategoryTiles } from '../components/home/CategoryTiles';
 import { ProductRail } from '../components/home/ProductRail';
-import { OfferBanner } from '../components/home/OfferBanner';
 import { FounderNote } from '../components/home/FounderNote';
 import { VideoBlock } from '../components/home/VideoBlock';
 
@@ -31,16 +30,6 @@ async function HomePageContent() {
         viewAllHref="/shop/all?sort=bestselling"
         viewAllLabel="View All Bestsellers"
         limit={4}
-      />
-
-      {/* 4. Highlight Offer Banner */}
-      <OfferBanner
-        code="BEE700"
-        headline="Festive Glamour Celebration: Flat ৳700 Off"
-        description="Enjoy an instant ৳700 discount on cart value over ৳2,999. Plus, complimentary tracked doorstep delivery nationwide."
-        badge="Limited Time Offer"
-        ctaHref="/offers"
-        ctaText="View All Deals"
       />
 
       {/* 5. Clean Skincare & Barrier Rituals Rail */}

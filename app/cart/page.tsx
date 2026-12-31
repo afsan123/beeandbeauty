@@ -1,50 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ShoppingBag, ArrowRight, ShieldCheck, Tag, X, Trash2 } from 'lucide-react';
+import { ShoppingBag, ArrowRight, ShieldCheck, Trash2, MessageCircle } from 'lucide-react';
 import { useCart } from '../../store/cart';
 import { CartLineItem } from '../../components/cart/CartLineItem';
 import { FreeShippingBar } from '../../components/cart/FreeShippingBar';
-import { formatPrice } from '../../lib/formatters';
-import { applyCoupon } from '../../lib/cart';
+import { CouponBox } from '../../components/cart/CouponBox';
+import { QuoteTotals } from '../../components/cart/QuoteTotals';
+import { useQuote } from '../../components/cart/useQuote';
+import { orderWhatsAppUrl } from '../../lib/whatsapp';
 
 export default function CartPage() {
-  const {
-    items,
-    totals,
-    updateQuantity,
-    removeItem,
-    clearCart,
-    appliedCoupon,
-    applyCouponCode,
-    removeCouponCode,
-  } = useCart();
-
-  const [couponInput, setCouponInput] = useState('');
-  const [couponFeedback, setCouponFeedback] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!couponInput.trim()) return;
-
-    const res = applyCoupon(totals.subtotal, couponInput.trim());
-    if (res.isValid) {
-      applyCouponCode(res.code!);
-      setCouponFeedback({ type: 'success', text: res.message });
-      setCouponInput('');
-    } else {
-      setCouponFeedback({ type: 'error', text: res.message || 'Invalid coupon code' });
-    }
-  };
-
-  const handleRemoveCoupon = () => {
-    removeCouponCode();
-    setCouponFeedback(null);
-  };
+  const { items, totals, updateQuantity, removeItem, clearCart, appliedCoupon } = useCart();
+  const { quote, error, refresh } = useQuote(items, null, appliedCoupon);
+  const hasProblems = quote?.items.some((line) => line.problem) ?? false;
 
   return (
     <main className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 md:py-12">
@@ -85,7 +55,7 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Items List */}
           <div className="lg:col-span-8 space-y-4">
-            <FreeShippingBar subtotal={totals.subtotal} />
+            <FreeShippingBar subtotal={quote?.subtotal ?? totals.subtotal} threshold={quote?.freeShippingMin} />
 
             <div className="bg-white border border-neutral-200 rounded-[2px] p-4 sm:p-6 shadow-2xs">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-100 text-xs font-bold uppercase tracking-wider text-neutral-500">
@@ -101,10 +71,11 @@ export default function CartPage() {
               </div>
 
               <div className="divide-y divide-neutral-100">
-                {items.map((item) => (
+                {items.map((item, index) => (
                   <CartLineItem
                     key={item.id}
                     item={item}
+                    line={quote?.items[index]}
                     onUpdateQuantity={updateQuantity}
                     onRemove={removeItem}
                   />
@@ -119,101 +90,43 @@ export default function CartPage() {
               Order Summary
             </h2>
 
-            {/* Coupon Box */}
-            <div>
-              {appliedCoupon ? (
-                <div className="flex items-center justify-between p-2.5 bg-[#E8F5E9] border border-[#C8E6C9] rounded-[2px] text-xs">
-                  <div className="flex items-center gap-2 text-[#2E7D32] font-semibold">
-                    <Tag size={14} />
-                    <span>Coupon {appliedCoupon} applied (-{formatPrice(totals.discount)})</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleRemoveCoupon}
-                    className="text-neutral-500 hover:text-black p-1 cursor-pointer"
-                    aria-label="Remove coupon"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Coupon code (e.g. BEEFIRST)"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-neutral-300 rounded-[2px] uppercase placeholder:normal-case outline-hidden focus:border-black font-mono"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-neutral-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-[2px] cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-              )}
+            <CouponBox quote={quote} />
 
-              {couponFeedback && (
-                <p
-                  className={`text-[11px] mt-1.5 font-medium ${
-                    couponFeedback.type === 'success' ? 'text-[#2E7D32]' : 'text-[#C53030]'
-                  }`}
-                >
-                  {couponFeedback.text}
-                </p>
-              )}
+            <div className="pt-3 border-t border-[#EAE2D5]">
+              <QuoteTotals quote={quote} error={error} onRetry={refresh} />
             </div>
 
-            {/* Calculations */}
-            <div className="space-y-2 text-xs pt-3 border-t border-[#EAE2D5]">
-              <div className="flex justify-between text-neutral-600">
-                <span>Subtotal ({totals.itemCount} items)</span>
-                <span className="font-semibold text-neutral-900">{formatPrice(totals.subtotal)}</span>
-              </div>
+            {hasProblems ? (
+              <p role="alert" className="text-xs font-semibold text-[#C53030]">
+                Remove or change the marked items to continue.
+              </p>
+            ) : (
+              <Link
+                href="/checkout"
+                className="w-full flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#333333] text-white text-xs font-bold uppercase tracking-[0.14em] py-3.5 px-4 rounded-[2px] transition-all cursor-pointer shadow-sm active:scale-[0.99]"
+              >
+                <span>Proceed to Checkout</span>
+                <ArrowRight size={14} />
+              </Link>
+            )}
 
-              {totals.discount > 0 && (
-                <div className="flex justify-between text-[#2E7D32] font-semibold">
-                  <span>Special Discount</span>
-                  <span>-{formatPrice(totals.discount)}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between text-neutral-600">
-                <span>Shipping Fee</span>
-                {totals.shippingFee === 0 ? (
-                  <span className="font-semibold text-[#2E7D32]">FREE</span>
-                ) : (
-                  <span className="font-semibold text-neutral-900">{formatPrice(totals.shippingFee)}</span>
-                )}
-              </div>
-
-              {totals.totalSavings > 0 && (
-                <div className="flex justify-between text-[#2E7D32] bg-[#E8F5E9] p-2 rounded-[2px] font-semibold text-[11px]">
-                  <span>Total Savings on this order</span>
-                  <span>{formatPrice(totals.totalSavings)}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between text-sm font-bold text-[#111111] pt-3 border-t border-[#EAE2D5]">
-                <span className="uppercase tracking-wider">Estimated Total</span>
-                <span className="text-base text-[#111111]">{formatPrice(totals.total)}</span>
-              </div>
-            </div>
-
-            {/* CTA */}
-            <Link
-              href="/checkout"
-              className="w-full flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#333333] text-white text-xs font-bold uppercase tracking-[0.14em] py-3.5 px-4 rounded-[2px] transition-all cursor-pointer shadow-sm active:scale-[0.99]"
+            <a
+              href={orderWhatsAppUrl({
+                items: items.map((i) => ({ title: i.title, shadeName: i.selectedShade?.name, quantity: i.quantity })),
+                total: quote?.total ?? null,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-center gap-2 border border-[#25D366] text-[#111111] text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-[2px]"
             >
-              <span>Proceed to Checkout</span>
-              <ArrowRight size={14} />
-            </Link>
+              <MessageCircle size={14} className="text-[#25D366]" />
+              <span>Order or ask on WhatsApp</span>
+            </a>
 
             <div className="pt-2 text-center">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-500">
                 <ShieldCheck size={14} className="text-[#C5A059]" />
-                100% Secure Checkout &amp; Cash on Delivery Available
+                Cash on delivery inside Dhaka
               </span>
             </div>
           </div>

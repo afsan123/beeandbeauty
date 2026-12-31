@@ -376,8 +376,8 @@ export default function AdminDashboardPage() {
                 shippedCount: data.metrics.shippedCount,
                 deliveredCount: data.metrics.deliveredCount,
                 cancelledCount: data.metrics.cancelledCount,
-                slaInsideDhaka: '24h Target (৳70)',
-                slaOutsideDhaka: '48h Target (৳130)',
+                slaInsideDhaka: '24h Target',
+                slaOutsideDhaka: '48h Target',
               }
             }
             zoneBreakdown={data.metrics.zoneBreakdown}
@@ -457,8 +457,6 @@ export default function AdminDashboardPage() {
 
               <div className="mt-4 pt-3.5 border-t border-stone-100 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-xs text-stone-600">
-                  <span className="font-bold text-stone-900">৳2,500</span> Free Ship
-                  <span className="text-stone-300">•</span>
                   <span className="font-bold text-stone-900">{data.counts.totalSubscribers}</span> VIP Club
                 </div>
 

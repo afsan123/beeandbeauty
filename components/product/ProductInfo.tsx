@@ -9,15 +9,17 @@ import { Rating } from '../ui/Rating';
 import { QuantityStepper } from '../ui/QuantityStepper';
 import { ShadePicker } from './ShadePicker';
 import { useCart } from '../../store/cart';
+import { dhakaDelivery, freeDeliverySummary, outsideDelivery, type DeliveryTerms } from '../../lib/deliveryText';
 import { useWishlist } from '../../store/wishlist';
 import { cn } from '../../lib/cn';
 import { useStorefrontRealtime } from '../../lib/services/realtimeStorefront.ts';
 
 export interface ProductInfoProps {
+  terms: DeliveryTerms;
   product: Product;
 }
 
-export function ProductInfo({ product }: ProductInfoProps) {
+export function ProductInfo({ product, terms }: ProductInfoProps) {
   const { addItem } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
@@ -78,9 +80,9 @@ export function ProductInfo({ product }: ProductInfoProps) {
     e.preventDefault();
     if (pincode.length >= 4) {
       if (pincode.startsWith('1')) {
-        setPincodeMessage('Dhaka Metro delivery available! Target arrival within 24 hours (৳70 or Free > ৳2,500).');
+        setPincodeMessage(`Inside Dhaka: target 24 hours, ${dhakaDelivery(terms)}.`);
       } else {
-        setPincodeMessage('Nationwide delivery available! Target arrival within 48 hours (৳130 or Free > ৳2,500).');
+        setPincodeMessage(`Outside Dhaka: target 48 hours, ${outsideDelivery(terms)}.`);
       }
     } else {
       setPincodeMessage('Please enter a valid 4-digit postal code.');
@@ -138,7 +140,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
           size="xl"
         />
         <p className="text-[11px] text-[#666666] mt-1 font-medium">
-          MRP in Bangladeshi Taka. Free nationwide tracked delivery on orders above ৳2,500.
+          MRP in Bangladeshi Taka. {freeDeliverySummary(terms)}
         </p>
       </div>
 

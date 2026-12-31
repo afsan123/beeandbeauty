@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache.js';
 import { STORE_TAGS } from './tags.ts';
+import { getStoreSettings } from '../services/storeSettings.ts';
+import type { DeliveryTerms } from '../deliveryText.ts';
 import { getAllCatalogProducts } from '../services/productService.ts';
 import { getAllCategories } from '../services/categoryService.ts';
 import { getActiveBanners } from '../services/bannerService.ts';
@@ -39,4 +41,12 @@ export async function getCachedActiveTutorials() {
   cacheTag(STORE_TAGS.tutorials);
   cacheLife('max');
   return getActiveTutorials();
+}
+
+export async function getCachedDeliveryTerms(): Promise<DeliveryTerms> {
+  'use cache';
+  cacheTag(STORE_TAGS.settings);
+  cacheLife('max');
+  const { dhakaFee, outsideFee, freeShippingMin, outsideAdvanceRequired } = await getStoreSettings();
+  return { dhakaFee, outsideFee, freeShippingMin, outsideAdvanceRequired };
 }

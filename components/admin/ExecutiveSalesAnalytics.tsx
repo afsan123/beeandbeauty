@@ -65,7 +65,7 @@ export function ExecutiveSalesAnalytics({
           </div>
 
           <div className="rounded-xl bg-stone-50 border border-stone-200/70 px-3 py-1.5 text-stone-700">
-            <span className="text-[10px] uppercase font-bold text-stone-400 block">Free Shipping (৳2.5k+)</span>
+            <span className="text-[10px] uppercase font-bold text-stone-400 block">Free delivery</span>
             <span className="font-bold text-[#3E6351]">{freeShippingPercent}%</span>
           </div>
 

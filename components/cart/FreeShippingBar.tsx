@@ -2,17 +2,21 @@
 
 import React from 'react';
 import { Truck, CheckCircle2 } from 'lucide-react';
-import { calculateFreeShippingProgress } from '../../lib/cart';
 import { formatPrice } from '../../lib/formatters';
 import { cn } from '../../lib/cn';
 
 export interface FreeShippingBarProps {
   subtotal: number;
+  /** From store settings; the bar is hidden when free delivery is not offered. */
+  threshold: number | null | undefined;
   className?: string;
 }
 
-export function FreeShippingBar({ subtotal, className }: FreeShippingBarProps) {
-  const { isUnlocked, remaining, percent } = calculateFreeShippingProgress(subtotal);
+export function FreeShippingBar({ subtotal, threshold, className }: FreeShippingBarProps) {
+  if (!threshold) return null;
+  const isUnlocked = subtotal >= threshold;
+  const remaining = Math.max(0, threshold - subtotal);
+  const percent = Math.min(100, Math.round((subtotal / threshold) * 100));
 
   return (
     <div

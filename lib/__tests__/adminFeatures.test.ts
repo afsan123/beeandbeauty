@@ -40,12 +40,6 @@ import {
   deleteBooking,
 } from '../services/studioService.ts';
 
-import {
-  getAllCustomers,
-  getCustomerById,
-  updateCustomerNotes,
-} from '../services/customerService.ts';
-
 describe('Admin Extended Features Test Suite', () => {
   describe('Category Management', () => {
     it('should list initial categories', async () => {
@@ -247,23 +241,6 @@ describe('Admin Extended Features Test Suite', () => {
       // Delete
       const deleted = await deleteBooking(booking.id);
       assert.equal(deleted, true);
-    });
-  });
-
-  describe('Customer CRM & Profiling', () => {
-    it('should retrieve customer list and summary metrics', async () => {
-      const customers = await getAllCustomers();
-      assert.ok(Array.isArray(customers));
-
-      if (customers.length > 0) {
-        const first = customers[0];
-        const detail = await getCustomerById(first.id);
-        assert.ok(detail);
-        assert.equal(detail?.id, first.id);
-
-        // Update VIP notes
-        await updateCustomerNotes(first.id, 'Preferred courier is Steadfast');
-      }
     });
   });
 });

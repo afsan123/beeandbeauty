@@ -4,14 +4,16 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Tag, Check, Copy } from 'lucide-react';
 import { Product, Offer } from '../../data/types';
+import { dhakaDelivery, freeDeliverySummary, outsideDelivery, type DeliveryTerms } from '../../lib/deliveryText';
 import { Accordion, AccordionItemData } from '../ui/Accordion';
 
 export interface OfferAccordionProps {
   product: Product;
   offers?: Offer[];
+  terms: DeliveryTerms;
 }
 
-export function OfferAccordion({ product, offers = [] }: OfferAccordionProps) {
+export function OfferAccordion({ product, offers = [], terms }: OfferAccordionProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const handleCopy = (code: string) => {
@@ -102,13 +104,13 @@ export function OfferAccordion({ product, offers = [] }: OfferAccordionProps) {
       content: (
         <div className="space-y-2 text-xs text-neutral-700 font-sans">
           <p>
-            &bull; <strong>Inside Dhaka:</strong> Target delivery within 24 hours (৳80, free over ৳1,499).
+            &bull; <strong>Inside Dhaka:</strong> Target delivery within 24 hours ({dhakaDelivery(terms)}).
           </p>
           <p>
-            &bull; <strong>Outside Dhaka:</strong> Target delivery within 48 hours to all 64 districts (৳130, free over ৳1,499).
+            &bull; <strong>Outside Dhaka:</strong> Target delivery within 48 hours to all 64 districts ({outsideDelivery(terms)}). {freeDeliverySummary(terms)}
           </p>
           <p>
-            &bull; <strong>Cash on Delivery (COD) &amp; bKash / Nagad:</strong> Available nationwide.
+            &bull; <strong>Payment:</strong> Cash on delivery. bKash / Nagad for the outside-Dhaka delivery charge.
           </p>
           <p>
             &bull; <strong>3-Day Defect Reporting Window:</strong> Report damaged or incorrect items within 3 days via WhatsApp at +880 1754-502430. See our{' '}
