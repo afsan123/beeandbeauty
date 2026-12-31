@@ -33,11 +33,12 @@ export async function userClient(email: string): Promise<SupabaseClient> {
 
 /** Runs SQL as the database owner and returns the rows. */
 export function sql<Row = Record<string, unknown>>(query: string): Row[] {
-  const out = execFileSync('node_modules/.bin/supabase', ['db', 'query', '--local', '-o', 'json', query], {
+  const out = execFileSync('node_modules/.bin/supabase', ['db', 'query', '-o', 'json', query], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const parsed = out.trim() ? JSON.parse(out) : [];
+  // Statements without rows print a command tag ("DO", "DELETE 0") instead of JSON.
+  const parsed = /^\s*[[{]/.test(out) ? JSON.parse(out) : [];
   return Array.isArray(parsed) ? parsed : (parsed.rows ?? []);
 }
 
@@ -72,10 +73,13 @@ export async function seedProduct(input: { price: number; stock: number; slug?: 
 
 /** Empties everything tests write. Categories and seeded settings stay. */
 export function resetData(): void {
-  sql(`truncate public.order_items, public.orders, public.products, public.product_inventory,
+  // `db query` accepts one statement, so the reset is a single DO block.
+  sql(`do $reset$ begin
+    truncate public.brands, public.order_items, public.orders, public.products, public.product_inventory,
     public.product_reviews, public.contact_inquiries, public.newsletter_subscribers,
     public.studio_tutorials, public.studio_bookings, public.banners, public.limited_offers,
     public.customer_notes, public.customer_profiles, public.admin_session_revocations cascade;
     delete from auth.users;
-    delete from public.coupons where code like 'TEST%';`);
+    delete from public.coupons where code like 'TEST%';
+  end $reset$`);
 }
