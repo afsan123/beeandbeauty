@@ -48,7 +48,7 @@ export default function TermsPage() {
             1. Acceptance of Terms
           </h2>
           <p>
-            By accessing, browsing, or placing an order through Bee &amp; Beauty (&ldquo;beeandbeauty.com&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;), you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions along with our Privacy and Delivery Policies.
+            By accessing, browsing, or placing an order through Bee &amp; Beauty (&ldquo;beeandbeauty.online&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;), you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions along with our Privacy and Delivery Policies.
           </p>
         </section>
 
