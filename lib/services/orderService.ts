@@ -675,23 +675,3 @@ export async function getOrderMetrics(): Promise<OrderMetrics> {
     zoneBreakdown,
   };
 }
-
-export async function clearTestOrders(): Promise<{ success: boolean; deletedCount: number }> {
-  if (useLocalOrderStore()) {
-    const count = new Set(fallbackOrdersCache.values()).size;
-    fallbackOrdersCache.clear();
-    return { success: true, deletedCount: count };
-  }
-
-  // order_items cascade on order delete.
-  const { data, error } = await supabaseAdmin
-    .from('orders')
-    .delete()
-    .neq('id', '00000000-0000-0000-0000-000000000000')
-    .select('id');
-  if (error) {
-    console.error('[orders] clearTestOrders failed:', error.message);
-    throw new ServiceError('Could not clear orders.', 503, error.code);
-  }
-  return { success: true, deletedCount: data?.length || 0 };
-}

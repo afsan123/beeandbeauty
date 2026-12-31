@@ -21,7 +21,7 @@ describe('Hardened admin tokens', () => {
     assert.ok(verifyAdminToken(token));
 
     const [payload] = token.split('.');
-    const legacy = Buffer.from(`${payload}:bb_secret_session_key_2026_luxury`).toString('base64url').slice(0, 32);
+    const legacy = Buffer.from(`${payload}:invented-legacy-secret`).toString('base64url').slice(0, 32);
     assert.equal(verifyAdminToken(`${payload}.${legacy}`), null);
     assert.equal(verifyAdminToken(`${token}evil`), null);
     assert.equal(verifyAdminToken(undefined), null);
@@ -29,7 +29,7 @@ describe('Hardened admin tokens', () => {
 
   it('validates configured admin credentials without hardcoded production fallbacks', () => {
     assert.equal(resolveAdminUser(ADMIN_EMAIL, ADMIN_PASSWORD)?.role, 'superadmin');
-    assert.equal(resolveAdminUser(ADMIN_EMAIL, 'beeAdmin2026!'), null);
+    assert.equal(resolveAdminUser(ADMIN_EMAIL, 'not-the-admin-password'), null);
   });
 });
 

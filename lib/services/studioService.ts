@@ -73,27 +73,6 @@ let inMemoryTutorials: StudioTutorial[] = [];
 let inMemoryBookings: StudioBooking[] = [];
 let isStudioLoaded = false;
 
-export async function clearTestBookings(): Promise<{ success: boolean; deletedCount: number }> {
-  let count = inMemoryBookings.length;
-  inMemoryBookings = [];
-  inMemoryTutorials = [];
-
-  try {
-    const { data } = await supabaseAdmin
-      .from('studio_bookings')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000')
-      .select('id');
-    if (data) {
-      count = Math.max(count, data.length);
-    }
-  } catch (err) {
-    console.warn('Supabase clearTestBookings fallback:', err);
-  }
-
-  return { success: true, deletedCount: count };
-}
-
 export async function fetchRemoteStudio(): Promise<void> {
   try {
     const [tutRes, bkRes] = await Promise.all([
