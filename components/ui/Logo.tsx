@@ -88,7 +88,7 @@ export function Logo({
               <span className="block whitespace-nowrap font-serif text-base font-bold leading-tight text-[#6A1B6D] min-[360px]:text-lg md:text-2xl">
                 BEE &amp; BEAUTY
               </span>
-              {!hideMotto && <span className="hidden sm:block min-[1180px]:max-[1279px]:hidden text-[11px] leading-snug text-[#6B5A6B] md:text-[13px]">{MOTTO}</span>}
+              {!hideMotto && <span className="hidden sm:max-[1179px]:block xl:block text-[11px] leading-snug text-[#6B5A6B] md:text-[13px]">{MOTTO}</span>}
             </div>
           </div>
         );
