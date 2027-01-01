@@ -2,12 +2,15 @@
 
 import React from 'react';
 import { FilterState } from '../../data/types';
-import type { Category } from '../../data/types';
+import type { Category, Product } from '../../data/types';
+import { filterProducts } from '../../lib/filters';
 
 export interface FilterSidebarProps {
   /** Highest selectable price. */
   priceMax?: number;
   categories: Category[];
+  /** Used to hide rating and badge choices that would find nothing. */
+  products: Product[];
   filters: FilterState;
   onChange: (newFilters: FilterState) => void;
   onReset: () => void;
@@ -17,6 +20,7 @@ export interface FilterSidebarProps {
 export function FilterSidebar({
   priceMax = 3500,
   categories,
+  products,
   filters,
   onChange,
   onReset,
@@ -37,6 +41,9 @@ export function FilterSidebar({
   const handleBadgeChange = (badgeType: string) => {
     onChange({ ...filters, badge: filters.badge === badgeType ? undefined : badgeType });
   };
+
+  const ratings = [4.8, 4.5, 4.0].filter((rate) => products.some((p) => p.rating >= rate));
+  const badges = ['bestseller', 'new', 'sale'].filter((badge) => filterProducts(products, { badge }).length > 0);
 
   return (
     <aside className="w-full space-y-6 text-xs text-[#222222]">
@@ -142,12 +149,12 @@ export function FilterSidebar({
       </div>
 
       {/* 4. Minimum Rating */}
-      <div className="pb-5 border-b border-neutral-100 space-y-2">
+      {ratings.length > 0 && <div className="pb-5 border-b border-neutral-100 space-y-2">
         <div className="font-bold uppercase tracking-wider text-[11px] text-neutral-400">
           Rating
         </div>
         <div className="space-y-1.5 pt-1">
-          {[4.8, 4.5, 4.0].map((rate) => (
+          {ratings.map((rate) => (
             <button
               key={rate}
               type="button"
@@ -163,15 +170,15 @@ export function FilterSidebar({
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* 5. Badges & Collections */}
       <div className="space-y-2">
         <div className="font-bold uppercase tracking-wider text-[11px] text-neutral-400">
-          Collection Badges
+          Collections
         </div>
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {['bestseller', 'new', 'sale'].map((badgeType) => {
+          {badges.map((badgeType) => {
             const isSelected = filters.badge === badgeType;
             return (
               <button

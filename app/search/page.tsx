@@ -3,8 +3,8 @@ import { Metadata } from 'next';
 import { SearchClient } from '../../components/search/SearchClient';
 
 export const metadata: Metadata = {
-  title: 'Search Cosmetics | Bee&Beauty',
-  description: 'Search for luxury lipsticks, serum foundations, and clean beauty formulas by Bee&Beauty.',
+  title: 'Search | Bee & Beauty',
+  description: 'Search skincare and beauty products at Bee & Beauty, priced in taka.',
 };
 
 export default function SearchPage() {

@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { Truck, Clock, Phone } from 'lucide-react';
-import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 import { getCachedDeliveryTerms } from '../../lib/cache/storefront';
 import { dhakaDelivery, freeDeliverySummary, outsideDelivery } from '../../lib/deliveryText';
 
@@ -38,12 +37,6 @@ export default async function DeliveryPolicyPage() {
           Swift, temperature-conscious, and tracked doorstep delivery across all 64 districts of Bangladesh.
         </p>
       </div>
-
-      {/* Staging disclaimer notice */}
-      <PolicyDisclaimer
-        title="Delivery Policy Status: Draft for Development (Pending Business Approval)"
-        message="The delivery timelines and fee structures below are target proposals under operational review. Guaranteed service levels, holiday schedules, and final shipping rates will be published following written owner approval."
-      />
 
       {/* Target Timelines Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-10 font-sans">

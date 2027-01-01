@@ -40,10 +40,12 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
       title: 'Collection | Bee & Beauty',
     };
   }
+  const isEmpty = !(await getCachedCatalogProducts()).some((p) => p.categorySlug === categorySlug);
   return {
     alternates,
     title: `${category.name} | Bee & Beauty`,
-    description: category.description,
+    description: category.description || `${category.name} at Bee & Beauty, priced in taka and delivered across Bangladesh.`,
+    ...(isEmpty && { robots: { index: false, follow: true } }),
   };
 }
 

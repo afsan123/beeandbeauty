@@ -13,6 +13,8 @@ import { useWishlist } from '../../store/wishlist';
 
 export const NAV_LINKS = [
   { label: 'Skincare', href: '/shop/skincare' },
+  { label: 'Hair Care', href: '/shop/hair-care' },
+  { label: 'Bath & Body', href: '/shop/bath-body' },
   { label: 'All Products', href: '/shop/all' },
 ];
 

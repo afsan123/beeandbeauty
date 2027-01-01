@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server.js';
 import { getAllCatalogProducts } from '../../../lib/services/productService.ts';
+import { searchCatalog } from '../../../lib/search.ts';
 import { errorMessage, errorStatus } from '../../../lib/services/serviceError.ts';
 
 export async function GET(request: Request) {
@@ -38,14 +39,7 @@ export async function GET(request: Request) {
     }
 
     if (search && search.trim()) {
-      const q = search.trim().toLowerCase();
-      filtered = filtered.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.categoryName.toLowerCase().includes(q) ||
-          p.subtitle.toLowerCase().includes(q) ||
-          p.tags?.some((t) => t.toLowerCase().includes(q))
-      );
+      filtered = searchCatalog(filtered, search);
     }
 
     const total = filtered.length;

@@ -3,8 +3,8 @@ import { Metadata } from 'next';
 import { WishlistClient } from '../../components/wishlist/WishlistClient';
 
 export const metadata: Metadata = {
-  title: 'My Wishlist | Bee&Beauty',
-  description: 'View and manage your saved Bee&Beauty luxury cosmetics.',
+  title: 'My Wishlist | Bee & Beauty',
+  description: 'View and manage your saved Bee & Beauty products.',
 };
 
 export default function WishlistPage() {

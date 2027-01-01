@@ -40,19 +40,19 @@ const FAQ_DATA: FAQItem[] = [
     category: 'payment',
     question: 'Do you accept bKash and Nagad payments?',
     answer:
-      'Yes, for the outside-Dhaka delivery charge. Checkout shows the number to send it to and asks for the transaction ID.',
+      'bKash or Nagad is used for the outside-Dhaka delivery charge. Checkout shows the number to send it to; if it shows none, order on WhatsApp and we will send you the payment details.',
   },
   {
     category: 'returns',
     question: 'What is the return and reporting window?',
     answer:
-      'We offer a proposed 3-day (72-hour) reporting window from the delivery timestamp. If your product arrives damaged in transit, with a manufacturing defect, or with an incorrect shade code, please notify our team within 3 days for immediate replacement.',
+      'We offer a 3-day (72-hour) reporting window from the delivery timestamp. If your product arrives damaged in transit, with a manufacturing defect, or or is not the item you ordered, please notify our team within 3 days for immediate replacement.',
   },
   {
     category: 'returns',
-    question: 'Can I return an opened or swatched lipstick/foundation?',
+    question: 'Can I return an opened product?',
     answer:
-      'In strict compliance with cosmetics hygiene and public health standards in Bangladesh, beauty items that have been opened, swatched, or had their protective seals removed cannot be returned or refunded. Returns apply to unsealed/untampered items or transit damage verified upon unboxing.',
+      'In strict compliance with cosmetics hygiene and public health standards in Bangladesh, products that have been opened, used, or had their protective seals removed cannot be returned or refunded. Returns apply to unsealed/untampered items or transit damage verified upon unboxing.',
   },
   {
     category: 'returns',
@@ -85,6 +85,8 @@ export function FaqContent({ terms }: { terms: DeliveryTerms }) {
       ? faqs
       : faqs.filter((item) => item.category === activeCategory);
 
+  const tabs = (id: string) => id === 'all' || faqs.some((item) => item.category === id);
+
   const toggleAccordion = (idx: number) => {
     setOpenIndex((prev) => (prev === idx ? null : idx));
   };
@@ -109,7 +111,7 @@ export function FaqContent({ terms }: { terms: DeliveryTerms }) {
           Frequently Asked Questions
         </h1>
         <p className="text-xs sm:text-sm text-[#666666] mt-2 leading-relaxed">
-          Quick answers about delivery, payment methods, returns, and our nature-refined formulations.
+          Quick answers about delivery, payment methods, returns, and our products.
         </p>
       </div>
 
@@ -120,8 +122,8 @@ export function FaqContent({ terms }: { terms: DeliveryTerms }) {
           { id: 'delivery', label: 'Delivery & Shipping', icon: <Truck size={14} /> },
           { id: 'payment', label: 'bKash & COD Payments', icon: <CreditCard size={14} /> },
           { id: 'returns', label: 'Returns & 3-Day Window', icon: <RotateCcw size={14} /> },
-          { id: 'products', label: 'Products & Shades', icon: <Sparkles size={14} /> },
-        ].map((tab) => (
+          { id: 'products', label: 'Products', icon: <Sparkles size={14} /> },
+        ].filter((tab) => tabs(tab.id)).map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -185,7 +187,7 @@ export function FaqContent({ terms }: { terms: DeliveryTerms }) {
           Still Have Questions?
         </h3>
         <p className="text-xs text-[#666666] max-w-md mx-auto mb-5 leading-relaxed">
-          Our friendly beauty advisors in Dhaka are available via WhatsApp and phone to help with orders, shades, and delivery.
+          Our friendly beauty advisors in Dhaka are available via WhatsApp and phone to help with orders, products, and delivery.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <a

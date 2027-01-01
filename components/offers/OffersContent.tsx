@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Tag, Copy, Check, Gift, Truck } from 'lucide-react';
+import { Tag, Copy, Check, Truck } from 'lucide-react';
 import { Accordion } from '../../components/ui/Accordion';
 import type { Offer } from '../../data/types';
 import { deliverySummary, type DeliveryTerms } from '../../lib/deliveryText';
@@ -167,7 +167,7 @@ export function OffersContent({ terms, initialOffers }: { terms: DeliveryTerms; 
       </div>
 
       {/* Trust Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-16">
+      <div className="max-w-xl mx-auto mb-16">
         <div className="bg-white p-5 rounded-[2px] border border-[#F0E6DD] flex items-center gap-3 shadow-2xs">
           <Truck size={24} className="text-[#D4AF37] shrink-0" />
           <div>
@@ -180,17 +180,6 @@ export function OffersContent({ terms, initialOffers }: { terms: DeliveryTerms; 
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-[2px] border border-[#F0E6DD] flex items-center gap-3 shadow-2xs">
-          <Gift size={24} className="text-[#D4AF37] shrink-0" />
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6A1B6D]">
-              Luxury Gift Sets
-            </h3>
-            <p className="text-[11px] text-[#666666] mt-0.5">
-              Curated vanity boxes &amp; savings.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Accordion Terms & Conditions */}

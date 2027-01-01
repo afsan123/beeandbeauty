@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product) {
     return {
-      title: 'Product Not Found | Bee&Beauty',
+      title: 'Product Not Found | Bee & Beauty',
     };
   }
 
   return {
-    title: `${product.title} - ${product.subtitle} | Bee&Beauty`,
+    title: `${product.title} | Bee & Beauty`,
     description: product.shortDescription,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
@@ -89,7 +89,7 @@ async function ProductContent({ params }: ProductPageProps) {
       {/* Related Products Recommendation Rail */}
       <RelatedProducts
         products={relatedProducts}
-        title="Complete The Look"
+        title="You may also like"
         subtitle="More from the shop."
       />
 

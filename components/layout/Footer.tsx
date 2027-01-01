@@ -10,7 +10,8 @@ const COLUMNS = [
     links: [
       { label: 'Skincare', href: '/shop/skincare' },
       { label: 'All products', href: '/shop/all' },
-      { label: 'Under ৳499', href: '/shop/under499' },
+      { label: 'Hair Care', href: '/shop/hair-care' },
+      { label: 'Bath & Body', href: '/shop/bath-body' },
       { label: 'Offers', href: '/offers' },
     ],
   },

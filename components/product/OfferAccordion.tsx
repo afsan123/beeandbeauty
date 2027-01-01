@@ -27,7 +27,7 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
   const accordionItems: AccordionItemData[] = [
     {
       id: 'description',
-      title: 'Description & Formula Benefits',
+      title: 'Description',
       content: (
         <div className="space-y-3 font-sans">
           <p className="text-xs md:text-sm text-neutral-700 leading-relaxed">
@@ -38,7 +38,7 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
     },
     {
       id: 'how-to-use',
-      title: 'How To Apply & Pro Artist Tips',
+      title: 'How to Use',
       content: (
         <div className="space-y-2 font-sans">
           <p className="text-xs md:text-sm text-neutral-700 leading-relaxed">
@@ -49,14 +49,11 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
     },
     {
       id: 'ingredients',
-      title: 'Ingredients & Clean Formula',
+      title: 'Ingredients',
       content: (
         <div className="space-y-2 font-sans">
-          <p className="text-xs text-neutral-600 font-mono leading-relaxed bg-[#FFF9F5] p-3 rounded-[2px] border border-[#F0E6DD]">
+          <p className="text-xs text-neutral-600 whitespace-pre-line leading-relaxed bg-[#FFF9F5] p-3 rounded-[2px] border border-[#F0E6DD]">
             {product.ingredients}
-          </p>
-          <p className="text-[11px] text-neutral-500">
-            Formulated without parabens, microplastics, harmful synthetic phthalates, or harsh fillers.
           </p>
         </div>
       ),
@@ -66,22 +63,19 @@ export function OfferAccordion({ product, offers = [], terms }: OfferAccordionPr
       title: 'Product Specifications & Origin',
       content: (
         <div className="grid grid-cols-2 gap-3 text-xs font-sans">
-          <div className="border-b border-[#F0E6DD] pb-2">
-            <span className="text-neutral-500 block text-[10px] uppercase tracking-wider">Net Weight</span>
-            <span className="font-semibold text-[#6A1B6D]">{product.details.netWeight}</span>
-          </div>
-          <div className="border-b border-[#F0E6DD] pb-2">
-            <span className="text-neutral-500 block text-[10px] uppercase tracking-wider">Shelf Life</span>
-            <span className="font-semibold text-[#6A1B6D]">{product.details.shelfLife}</span>
-          </div>
-          <div className="border-b border-[#F0E6DD] pb-2">
-            <span className="text-neutral-500 block text-[10px] uppercase tracking-wider">Country of Origin</span>
-            <span className="font-semibold text-[#6A1B6D]">{product.details.origin}</span>
-          </div>
-          <div className="border-b border-[#F0E6DD] pb-2">
-            <span className="text-neutral-500 block text-[10px] uppercase tracking-wider">Formulation</span>
-            <span className="font-semibold text-[#6A1B6D]">{product.details.formulation}</span>
-          </div>
+          {([
+            ['Net Weight', product.details.netWeight],
+            ['Shelf Life', product.details.shelfLife],
+            ['Country of Origin', product.details.origin],
+            ['Formulation', product.details.formulation],
+          ] as const)
+            .filter(([, value]) => value?.trim())
+            .map(([label, value]) => (
+              <div key={label} className="border-b border-[#F0E6DD] pb-2">
+                <span className="text-neutral-500 block text-[10px] uppercase tracking-wider">{label}</span>
+                <span className="font-semibold text-[#6A1B6D]">{value}</span>
+              </div>
+            ))}
         </div>
       ),
     },

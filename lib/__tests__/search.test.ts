@@ -20,3 +20,10 @@ test('Bangla words find the English product', () => {
 test('a brand name finds its products', () => {
   assert.equal(searchCatalog(catalog, 'cerave')[0].title, 'Moisturizing Cream');
 });
+
+test('a sunscreen is found even when its title only says SPF', () => {
+  const spf = [product('Relief Sun SPF50+'), product('Gentle Cleanser')];
+  assert.equal(searchCatalog(spf, 'sunscreen')[0].title, 'Relief Sun SPF50+');
+  assert.equal(searchCatalog(spf, 'সানস্ক্রিন')[0].title, 'Relief Sun SPF50+');
+  assert.equal(searchCatalog(spf, 'sunscreen').length, 1);
+});

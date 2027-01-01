@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -17,15 +17,20 @@ import { OrderSummary } from '../../components/checkout/OrderSummary';
 import { toLines, useQuote } from '../../components/cart/useQuote';
 import { CouponBox } from '../../components/cart/CouponBox';
 import { formatPrice } from '../../lib/formatters';
-import { Logo } from '../../components/ui/Logo';
-import { couponMessage, couponToSend, type Zone } from '../../lib/quote';
+import { couponToSend, type Zone } from '../../lib/quote';
 import { parseOrderInput, type FieldErrors, type OrderInput } from '../../lib/validation/order';
 import { orderWhatsAppUrl } from '../../lib/whatsapp';
 import type { PlacedOrder } from '../../lib/services/checkoutService';
 import { placeOrder } from './actions';
 
 type Wallet = 'bkash' | 'nagad';
-type PaymentNumbers = { bkash: string | null; nagad: string | null; instructions: string | null };
+type PaymentNumbers = {
+  bkash: string | null;
+  nagad: string | null;
+  instructions: string | null;
+  dhakaFee?: number;
+  outsideFee?: number;
+};
 
 const ATTEMPT_KEY = 'bee_checkout_attempt';
 
@@ -196,6 +201,11 @@ export default function CheckoutPage() {
     }
   };
 
+  // Each step starts at the top, clear of the sticky header.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
+
   const handlePlaceOrder = async () => {
     if (!shippingData || !zone) return;
     setSubmitError(null);
@@ -279,7 +289,7 @@ export default function CheckoutPage() {
           Your Shopping Bag is Empty
         </h1>
         <p className="text-xs text-neutral-500 max-w-sm mx-auto mb-6 leading-relaxed">
-          Select your favorite lipsticks, foundations, or eye makeup essentials before proceeding to checkout.
+          Add a product to your bag before checking out.
         </p>
         <Link
           href="/shop/all"
@@ -301,21 +311,6 @@ export default function CheckoutPage() {
 
   return (
     <main className="min-h-screen bg-[#FFF9F5] pb-16 font-sans">
-      <div className="bg-white border-b border-[#F0E6DD] py-4">
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
-          <Logo variant="header" />
-          <a
-            href={bagWhatsApp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-[#111111] font-semibold"
-          >
-            <MessageCircle size={16} className="text-[#25D366]" />
-            <span>Need help? WhatsApp</span>
-          </a>
-        </div>
-      </div>
-
       <CheckoutSteps
         currentStep={currentStep}
         onStepClick={(step) => {
@@ -336,6 +331,7 @@ export default function CheckoutPage() {
                   onSubmit={(data) => {
                     setShippingData(data);
                     setCurrentStep(2);
+                    loadNumbers();
                   }}
                 />
               </div>
@@ -360,9 +356,13 @@ export default function CheckoutPage() {
                       <span className="flex-1">
                         <span className="flex justify-between gap-3 text-xs font-bold uppercase tracking-wider text-[#6A1B6D]">
                           <span>{title}</span>
-                          {zone === value && quote?.shippingFee != null && (
-                            <span>{quote.shippingFee === 0 ? 'FREE' : formatPrice(quote.shippingFee)}</span>
-                          )}
+                          {(() => {
+                            const fee =
+                              zone === value && quote?.shippingFee != null
+                                ? quote.shippingFee
+                                : value === 'dhaka' ? numbers?.dhakaFee : numbers?.outsideFee;
+                            return fee == null ? null : <span>{fee === 0 ? 'FREE' : formatPrice(fee)}</span>;
+                          })()}
                         </span>
                         <span className="block text-[11px] text-[#666666] mt-1">
                           {value === 'dhaka'
@@ -398,6 +398,24 @@ export default function CheckoutPage() {
                 <h2 className="text-base font-bold uppercase tracking-wider text-[#6A1B6D] font-serif pb-3 border-b border-[#F0E6DD]">
                   Step 3: Payment
                 </h2>
+
+                {shippingData && (
+                  <div className="rounded-[2px] border border-[#F0E6DD] bg-[#FFF9F5] p-4 text-xs leading-relaxed">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-bold uppercase tracking-wider text-[#6A1B6D]">Delivering to</h3>
+                      <button type="button" disabled={isSubmitting} onClick={() => setCurrentStep(1)} className="cursor-pointer font-bold text-[#6A1B6D] underline">
+                        Edit
+                      </button>
+                    </div>
+                    <p className="mt-1 break-words">
+                      {shippingData.fullName} · {shippingData.phone}
+                      <br />
+                      {[shippingData.streetAddress, shippingData.district].filter(Boolean).join(', ')}
+                      <br />
+                      {zone === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka'}
+                    </p>
+                  </div>
+                )}
 
                 <CouponBox quote={quote} />
 
@@ -470,7 +488,7 @@ export default function CheckoutPage() {
 
                 {couponRefused && (
                   <p role="alert" className="text-xs text-[#C53030]">
-                    {couponRefused.code}: {couponMessage(couponRefused.reason ?? '')} Your order will be placed without it.
+                    Your order will be placed without the code {couponRefused.code}.
                   </p>
                 )}
                 {submitError && (

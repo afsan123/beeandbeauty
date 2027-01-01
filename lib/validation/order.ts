@@ -28,7 +28,7 @@ export function addressErrors(input: Record<string, unknown>): FieldErrors {
   if (!/^01[3-9]\d{8}$/.test(normalizeBdPhone(text(input.customerPhone, 30)))) {
     errors.customerPhone = 'Enter a Bangladesh mobile number, such as 01712345678.';
   }
-  if (!text(input.streetAddress, 500)) errors.streetAddress = 'Enter your delivery address.';
+  if (text(input.streetAddress, 500).length < 8) errors.streetAddress = 'Enter your full delivery address: house, road and area.';
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.customerEmail = 'Check the email address, or leave it empty.';
   return errors;
 }

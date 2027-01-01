@@ -13,7 +13,6 @@ export interface MobileNavProps {
 const LINKS = [
   { label: 'Skincare', href: '/shop/skincare' },
   { label: 'All Products', href: '/shop/all' },
-  { label: 'Under ৳499', href: '/shop/under499' },
   { label: 'Offers', href: '/offers' },
   { label: 'My account', href: '/account' },
   { label: 'Wishlist', href: '/wishlist' },

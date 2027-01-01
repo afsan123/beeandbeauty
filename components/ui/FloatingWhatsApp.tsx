@@ -16,8 +16,8 @@ interface PromptOption {
 const QUICK_PROMPTS: PromptOption[] = [
   {
     icon: <Sparkles size={14} className="text-[#D4AF37]" />,
-    label: 'Shade Match Advice',
-    message: 'Hello Bee & Beauty! I would love some expert advice on choosing the right shade for my skin tone.',
+    label: 'Product Advice',
+    message: 'Hello Bee & Beauty! I would love some expert advice on choosing the right product for my skin.',
   },
   {
     icon: <Truck size={14} className="text-[#6A1B6D]" />,

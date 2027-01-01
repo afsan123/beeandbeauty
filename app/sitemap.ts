@@ -21,11 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 0.9,
     },
-    {
-      url: `${BASE_URL}/shop/under499`,
-      changeFrequency: 'daily',
-      priority: 0.85,
-    },
+    ...(products.some((p) => p.price <= 499)
+      ? [{ url: `${BASE_URL}/shop/under499`, changeFrequency: 'daily' as const, priority: 0.85 }]
+      : []),
     {
       url: `${BASE_URL}/offers`,
       changeFrequency: 'weekly',
@@ -68,7 +66,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .filter((cat) => products.some((p) => p.categorySlug === cat.slug))
+    .map((cat) => ({
     url: `${BASE_URL}/shop/${cat.slug}`,
     changeFrequency: 'daily',
     priority: 0.8,

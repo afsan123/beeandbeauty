@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { SlidersHorizontal } from 'lucide-react';
@@ -63,10 +63,39 @@ export function ShopClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  const applyUrlBadge = useCallback((badge: string) => {
-    setFilters((current) => ({ ...current, badge }));
-    setCurrentPage(1);
+  // Choices live in the address bar, so a filtered view survives Back and can be shared.
+  const [urlRead, setUrlRead] = useState(false);
+  const readUrl = useCallback((params: URLSearchParams) => {
+    const number = (key: string) => (params.get(key) ? Math.max(0, Number(params.get(key)) || 0) : null);
+    setFilters((current) => ({
+      ...current,
+      category: params.get('category') ?? current.category,
+      inStockOnly: params.get('stock') === '1',
+      minPrice: number('min') ?? current.minPrice,
+      maxPrice: number('max') ?? current.maxPrice,
+      badge: params.get('badge') ?? current.badge,
+    }));
+    setSortOption((params.get('sort') as SortOption | null) ?? 'featured');
+    setCurrentPage(number('page') || 1);
+    setUrlRead(true);
   }, []);
+
+  useEffect(() => {
+    if (!urlRead) return;
+    const params = new URLSearchParams();
+    if (filters.category && filters.category !== 'all' && filters.category !== categorySlug) params.set('category', filters.category);
+    if (filters.inStockOnly) params.set('stock', '1');
+    if (filters.minPrice) params.set('min', String(filters.minPrice));
+    if (categorySlug !== 'under499' && filters.maxPrice < priceCeiling(allProducts)) params.set('max', String(filters.maxPrice));
+    if (filters.badge) params.set('badge', filters.badge);
+    if (sortOption !== 'featured') params.set('sort', sortOption);
+    if (currentPage > 1) params.set('page', String(currentPage));
+    const query = params.toString();
+    window.history.replaceState(window.history.state, '', query ? `?${query}` : window.location.pathname);
+  }, [urlRead, filters, sortOption, currentPage, categorySlug, allProducts]);
+
+  // Only offer choices that can return something.
+  const shownCategories = allCategories.filter((c) => products.some((p) => p.categorySlug === c.slug));
 
   // Compute filtered & sorted products
   const filteredProducts = useMemo(() => {
@@ -106,7 +135,7 @@ export function ShopClient({
       ? 'All products'
       : categorySlug === 'under499'
       ? 'Under ৳499'
-      : initialCategory?.name || 'Cosmetics Collection';
+      : initialCategory?.name || 'Collection';
 
   const pageDescription =
     categorySlug === 'all'
@@ -119,7 +148,7 @@ export function ShopClient({
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 md:py-12">
       {/* Read in its own boundary so the product grid stays in the static page. */}
       <Suspense fallback={null}>
-        <BadgeFromUrl onBadge={applyUrlBadge} />
+        <FiltersFromUrl onRead={readUrl} />
       </Suspense>
 
       {/* Breadcrumbs */}
@@ -156,7 +185,10 @@ export function ShopClient({
           Showing <strong>{filteredProducts.length}</strong> Products
         </div>
 
-        <SortDropdown value={sortOption} onChange={setSortOption} />
+        <SortDropdown value={sortOption} onChange={(option) => {
+            setSortOption(option);
+            setCurrentPage(1);
+          }} />
       </div>
 
       {/* Main Catalog Layout */}
@@ -165,7 +197,8 @@ export function ShopClient({
         <div className="hidden lg:block w-64 shrink-0 bg-[#FFF9F5] p-5 rounded-[2px] border border-[#F0E6DD]">
           <FilterSidebar
             priceMax={priceCeiling(allProducts)}
-            categories={allCategories}
+            categories={shownCategories}
+            products={products}
             filters={filters}
             onChange={handleFilterChange}
             onReset={handleResetFilters}
@@ -178,10 +211,12 @@ export function ShopClient({
           {paginatedProducts.length === 0 ? (
             <div className="text-center py-20 px-4 bg-white border border-[#F0E6DD] rounded-[2px]">
               <h3 className="text-base font-bold uppercase tracking-wider text-[#6A1B6D] font-serif mb-2">
-                No Matching Formulas Found
+                {products.some((p) => categorySlug === 'all' || categorySlug === 'under499' || p.categorySlug === categorySlug)
+                  ? 'No products match these filters'
+                  : 'Nothing here yet'}
               </h3>
               <p className="text-xs text-[#666666] max-w-md mx-auto leading-relaxed mb-6 font-light">
-                Try widening your price range, clearing collection filters, or toggling in-stock items.
+                Reset the filters, or browse all products.
               </p>
               <button
                 type="button"
@@ -190,6 +225,9 @@ export function ShopClient({
               >
                 Reset All Filters
               </button>
+              <Link href="/shop/all" className="mt-4 block text-xs font-bold text-[#6A1B6D] underline">
+                Browse all products
+              </Link>
             </div>
           ) : (
             <>
@@ -202,7 +240,10 @@ export function ShopClient({
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                onPageChange={setCurrentPage}
+                onPageChange={(page) => {
+                  setCurrentPage(page);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             </>
           )}
@@ -218,7 +259,8 @@ export function ShopClient({
       >
         <FilterSidebar
             priceMax={priceCeiling(allProducts)}
-            categories={allCategories}
+            categories={shownCategories}
+            products={products}
           filters={filters}
           onChange={(newFilters) => {
             handleFilterChange(newFilters);
@@ -243,10 +285,13 @@ export function ShopClient({
   );
 }
 
-function BadgeFromUrl({ onBadge }: { onBadge: (badge: string) => void }) {
-  const badge = useSearchParams().get('badge');
+function FiltersFromUrl({ onRead }: { onRead: (params: URLSearchParams) => void }) {
+  const search = useSearchParams().toString();
+  const read = useRef(false);
   useEffect(() => {
-    if (badge) onBadge(badge);
-  }, [badge, onBadge]);
+    if (read.current) return;
+    read.current = true;
+    onRead(new URLSearchParams(search));
+  }, [search, onRead]);
   return null;
 }

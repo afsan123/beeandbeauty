@@ -110,7 +110,7 @@ export default function ContactPage() {
           How Can We Help You?
         </h1>
         <p className="text-xs sm:text-sm text-[#666666] mt-2 leading-relaxed">
-          Whether you need shade-matching advice, have questions about your delivery, or need order support, our beauty advisors are here to assist.
+          Whether you need help choosing a product, have questions about your delivery, or need order support, our beauty advisors are here to assist.
         </p>
       </div>
 
@@ -149,7 +149,7 @@ export default function ContactPage() {
                   +880 1754-502430 (Direct Chat)
                 </a>
                 <p className="text-[#666666] text-[11px] mt-0.5">
-                  Instant shade consultations &amp; order tracking
+                  Product advice &amp; order tracking
                 </p>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function ContactPage() {
                   Advisory Hours
                 </strong>
                 <p>Saturday – Thursday: 10:00 AM – 8:00 PM</p>
-                <p className="text-[#666666] text-[11px] mt-0.5">Friday closed for restock &amp; formulations</p>
+                <p className="text-[#666666] text-[11px] mt-0.5">Closed on Friday</p>
               </div>
             </div>
 
@@ -255,16 +255,17 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="contact-fullName" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Your Full Name *
                   </label>
                   <input
                     type="text"
                     name="fullName"
+                    id="contact-fullName"
                     value={formData.fullName}
                     onChange={handleChange}
                     placeholder="e.g. Samira Rahman"
-                    className={`w-full px-3 py-2.5 text-xs bg-white border ${
+                    className={`w-full px-3 py-2.5 text-base sm:text-xs bg-white border ${
                       errors.fullName ? 'border-[#C53030]' : 'border-[#F0E6DD]'
                     } rounded-[2px] outline-hidden focus:border-[#6A1B6D]`}
                   />
@@ -274,16 +275,17 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="contact-email" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Email Address *
                   </label>
                   <input
                     type="email"
                     name="email"
+                    id="contact-email"
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="samira@example.com"
-                    className={`w-full px-3 py-2.5 text-xs bg-white border ${
+                    className={`w-full px-3 py-2.5 text-base sm:text-xs bg-white border ${
                       errors.email ? 'border-[#C53030]' : 'border-[#F0E6DD]'
                     } rounded-[2px] outline-hidden focus:border-[#6A1B6D]`}
                   />
@@ -295,31 +297,33 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="contact-phone" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Phone Number (Optional)
                   </label>
                   <input
                     type="tel"
                     name="phone"
+                    id="contact-phone"
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+880 1712-345678"
-                    className="w-full px-3 py-2.5 text-xs bg-white border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
+                    className="w-full px-3 py-2.5 text-base sm:text-xs bg-white border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="contact-subject" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Inquiry Topic
                   </label>
                   <select
                     name="subject"
+                    id="contact-subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    className="w-full px-3 py-2.5 text-xs bg-white border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
+                    className="w-full px-3 py-2.5 text-base sm:text-xs bg-white border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
                   >
                     <option value="Order Status & Tracking">Order Status &amp; Tracking</option>
-                    <option value="Shade Consultation & Advice">Shade Consultation &amp; Advice</option>
+                    <option value="Product Advice">Product Advice</option>
                     <option value="Product Feedback or Issue">Product Feedback or Issue</option>
                     <option value="Wholesale & Press Inquiries">Wholesale &amp; Press Inquiries</option>
                   </select>
@@ -327,16 +331,17 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                <label htmlFor="contact-message" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                   How can we assist you? *
                 </label>
                 <textarea
                   rows={4}
                   name="message"
+                  id="contact-message"
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Tell us what shade you're looking for or your order reference number..."
-                  className={`w-full px-3 py-2.5 text-xs bg-white border ${
+                  placeholder="Tell us which product you're asking about, or your order number..."
+                  className={`w-full px-3 py-2.5 text-base sm:text-xs bg-white border ${
                     errors.message ? 'border-[#C53030]' : 'border-[#F0E6DD]'
                   } rounded-[2px] outline-hidden focus:border-[#6A1B6D] resize-none`}
                 />

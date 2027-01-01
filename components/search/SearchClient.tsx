@@ -8,16 +8,7 @@ import { Product } from '../../data/types';
 import { ProductCard } from '../catalog/ProductCard';
 import { fetchPublicProducts } from '../../lib/catalog/publicApi';
 
-const POPULAR_SEARCHES = [
-  'Velvet Matte',
-  'Serum Foundation',
-  'Kohl Pencil',
-  'Liquid Lipstick',
-  'Dewy Mist',
-  'Under ৳499',
-  'Nude',
-  'Gift Box',
-];
+const POPULAR_SEARCHES = ['Sunscreen', 'Moisturizer', 'Cleanser', 'Serum', 'Snail', 'CeraVe'];
 
 export function SearchClient() {
   const router = useRouter();
@@ -91,8 +82,9 @@ export function SearchClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by product name, shade, category or keyword..."
-            className="w-full pl-11 pr-10 py-3.5 bg-white border border-[#F0E6DD] rounded-[2px] text-xs sm:text-sm text-[#2C2C2C] outline-hidden focus:border-[#6A1B6D] shadow-xs font-sans"
+            placeholder="Search by product, brand or category"
+            aria-label="Search products"
+            className="w-full [&::-webkit-search-cancel-button]:hidden pl-11 pr-10 py-3.5 bg-white border border-[#F0E6DD] rounded-[2px] text-xs sm:text-sm text-[#2C2C2C] outline-hidden focus:border-[#6A1B6D] shadow-xs font-sans"
           />
           {query && (
             <button
@@ -145,10 +137,10 @@ export function SearchClient() {
         ) : query.trim() && !isLoading ? (
           <div className="text-center py-16 px-4 bg-white border border-neutral-200 rounded-[2px] max-w-md mx-auto">
             <h3 className="text-base font-bold uppercase tracking-wider text-[#111111] font-serif mb-2">
-              No Formulas Found
+              No products found
             </h3>
             <p className="text-xs text-neutral-500 leading-relaxed mb-6">
-              We couldn&apos;t find any products matching &ldquo;{query}&rdquo;. Check spelling or try browsing our bestsellers.
+              We couldn&apos;t find any products matching &ldquo;{query}&rdquo;. Check the spelling, browse all products, or ask us on WhatsApp.
             </p>
             <Link
               href="/shop/all"
@@ -159,7 +151,7 @@ export function SearchClient() {
           </div>
         ) : !query.trim() ? (
           <div className="text-center py-12 text-xs text-neutral-400">
-            Type a search term above to explore formulas, lipsticks, and seasonal collections.
+            Type a product, brand or category to search.
           </div>
         ) : null}
       </div>

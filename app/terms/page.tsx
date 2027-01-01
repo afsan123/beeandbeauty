@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import {  } from 'lucide-react';
-import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
@@ -35,12 +34,6 @@ export default function TermsPage() {
           Terms governing your access to and purchases from the Bee &amp; Beauty e-commerce platform.
         </p>
       </div>
-
-      {/* Staging disclaimer */}
-      <PolicyDisclaimer
-        title="Terms & Conditions Status: Draft for Development (Pending Legal Review)"
-        message="These terms outline the preliminary commercial conditions for Bee & Beauty. Complete contractual terms and statutory consumer protections are subject to formal legal verification under the laws of Bangladesh."
-      />
 
       {/* Terms Sections */}
       <div className="space-y-8 text-xs text-[#2C2C2C] font-sans leading-relaxed my-10">

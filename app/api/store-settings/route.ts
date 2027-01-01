@@ -8,6 +8,8 @@ export async function GET() {
       bkash: settings.bkashNumber,
       nagad: settings.nagadNumber,
       instructions: settings.paymentInstructions,
+      dhakaFee: settings.dhakaFee,
+      outsideFee: settings.outsideFee,
     });
   } catch {
     return Response.json({ error: 'Payment details are not available right now.' }, { status: 503 });

@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import {  } from 'lucide-react';
-import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/privacy-policy' },
@@ -36,12 +35,6 @@ export default function PrivacyPolicyPage() {
         </p>
       </div>
 
-      {/* Staging disclaimer */}
-      <PolicyDisclaimer
-        title="Privacy Policy Status: Draft for Development (Pending Final Review)"
-        message="This privacy declaration reflects currently proposed technical and operational practices for Bee & Beauty. Final legal wording is pending formal corporate counsel review in compliance with relevant data privacy provisions in Bangladesh."
-      />
-
       {/* Main Content Sections */}
       <div className="space-y-8 text-xs text-[#2C2C2C] font-sans leading-relaxed my-10">
         <section className="bg-white p-6 rounded-[2px] border border-[#F0E6DD]">
@@ -59,7 +52,7 @@ export default function PrivacyPolicyPage() {
               <strong>Delivery Destination:</strong> Street address, apartment/floor, police station/thana, district, and postal code.
             </li>
             <li>
-              <strong>Order History &amp; Preferences:</strong> Purchased shade varieties, order timestamps, and cart activity.
+              <strong>Order History &amp; Preferences:</strong> Purchased products, order timestamps, and cart activity.
             </li>
             <li>
               <strong>Device &amp; Usage Telemetry:</strong> Anonymized browser version, IP address, and cookie identifiers for session management.
@@ -72,9 +65,9 @@ export default function PrivacyPolicyPage() {
             2. How We Use Your Data
           </h2>
           <ul className="list-disc pl-5 space-y-1.5 text-[#666666]">
-            <li>To process, pack, and deliver your cosmetics orders within our target delivery windows.</li>
+            <li>To process, pack, and deliver your orders within our target delivery windows.</li>
             <li>To transmit automated SMS/WhatsApp dispatch tracking updates and delivery alerts.</li>
-            <li>To provide personalized shade consultations and customer care through our concierge team.</li>
+            <li>To provide product advice and customer care through our concierge team.</li>
             <li>To detect and prevent fraudulent transactions or unauthorized order submissions.</li>
           </ul>
         </section>

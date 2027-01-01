@@ -27,9 +27,8 @@ export const metadata: Metadata = {
     'Bee and Beauty',
     'Nature refined',
     'cosmetics Bangladesh',
-    'luxury makeup Dhaka',
+    'skincare Dhaka',
     'clean skincare Bangladesh',
-    'bKash cosmetics',
     'Cash on delivery beauty',
   ],
   icons: {

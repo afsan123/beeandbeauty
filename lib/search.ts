@@ -11,6 +11,16 @@ const BANGLA: Record<string, string> = {
   'লিপস্টিক': 'lipstick',
 };
 
+/** Words shoppers type, mapped to the other words product pages use for the same thing. */
+const SYNONYMS: Record<string, string[]> = {
+  sunscreen: ['spf', 'sun care', 'sun lotion'],
+  sunblock: ['sunscreen', 'spf', 'sun care', 'sun lotion'],
+  moisturizer: ['moisturiz'],
+  moisturiser: ['moisturiz'],
+  facewash: ['cleanser'],
+  shampoo: ['scalp'],
+};
+
 export function searchCatalog(products: Product[], query: string): Product[] {
   if (!query || !query.trim()) {
     return [];
@@ -30,7 +40,7 @@ export function searchCatalog(products: Product[], query: string): Product[] {
       const brandLower = (product.brandName ?? '').toLowerCase();
       const catLower = product.categoryName.toLowerCase();
       const subLower = product.subtitle.toLowerCase();
-      const descLower = product.description.toLowerCase();
+      const descLower = `${product.description} ${product.details?.formulation ?? ''}`.toLowerCase();
       const tagsJoined = product.tags.join(' ').toLowerCase();
       const shadeNamesJoined = product.shades.map((s) => s.name).join(' ').toLowerCase();
 
@@ -50,6 +60,8 @@ export function searchCatalog(products: Product[], query: string): Product[] {
         if (tagsJoined.includes(term)) score += 8;
         if (shadeNamesJoined.includes(term)) score += 6;
         if (descLower.includes(term)) score += 3;
+        const everything = `${titleLower} ${subLower} ${descLower}`;
+        if (SYNONYMS[term]?.some((word) => everything.includes(word))) score += 12;
       }
 
       return { product, score };

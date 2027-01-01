@@ -25,7 +25,8 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
       .catch(() => setFailed(true));
   }, []);
 
-  const hits = products ? searchCatalog(products, query).slice(0, 4) : [];
+  const matches = products ? searchCatalog(products, query) : [];
+  const hits = matches.slice(0, 4);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -48,7 +49,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Let's find yours"
             aria-label="Search products"
-            className="min-h-12 w-full bg-transparent text-lg outline-hidden"
+            className="min-h-12 w-full [&::-webkit-search-cancel-button]:hidden bg-transparent text-lg outline-hidden"
           />
           <button type="button" onClick={onClose} aria-label="Close search" className="grid h-11 w-11 place-items-center text-[#6A1B6D]">
             <X size={20} />
@@ -73,6 +74,12 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
             <b>{formatPrice(product.price)}</b>
           </Link>
         ))}
+
+        {matches.length > hits.length && (
+          <button type="button" onClick={submit} className="min-h-11 cursor-pointer font-bold text-[#6A1B6D] underline">
+            See all {matches.length} results
+          </button>
+        )}
 
         {query.trim() && (failed || (products && hits.length === 0)) && (
           <p className="py-2">

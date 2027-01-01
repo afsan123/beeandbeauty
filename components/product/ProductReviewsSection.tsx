@@ -165,10 +165,10 @@ export function ProductReviewsSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="review-1" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Your Name *
                   </label>
-                  <input
+                  <input id="review-1"
                     type="text"
                     required
                     value={authorName}
@@ -179,10 +179,10 @@ export function ProductReviewsSection({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  <label htmlFor="review-2" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                     Rating *
                   </label>
-                  <select
+                  <select id="review-2"
                     value={rating}
                     onChange={(e) => setRating(Number(e.target.value))}
                     className="w-full text-xs px-3 py-2 bg-[#FFF9F5] border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
@@ -197,10 +197,10 @@ export function ProductReviewsSection({
 
                 {shades && shades.length > 0 && (
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                    <label htmlFor="review-3" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
                       Shade Used
                     </label>
-                    <select
+                    <select id="review-3"
                       value={shadeUsed}
                       onChange={(e) => setShadeUsed(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[#FFF9F5] border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
@@ -216,15 +216,15 @@ export function ProductReviewsSection({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
-                  Your Review &amp; Formula Feedback *
+                <label htmlFor="review-4" className="block text-[11px] font-bold uppercase tracking-wider text-[#6A1B6D] mb-1">
+                  Your Review *
                 </label>
-                <textarea
+                <textarea id="review-4"
                   rows={3}
                   required
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="How did the texture, pigmentation, and wear feel on your skin?"
+                  placeholder="How did it feel on your skin?"
                   className="w-full text-xs px-3 py-2 bg-[#FFF9F5] border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D] resize-none"
                 />
               </div>

@@ -2,13 +2,12 @@ import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { RotateCcw, ShieldAlert, CheckCircle2, MessageCircle } from 'lucide-react';
-import { PolicyDisclaimer } from '../../components/ui/PolicyDisclaimer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/return-policy' },
   title: 'Return & Refund Policy | Bee & Beauty Bangladesh',
   description:
-    'Bee & Beauty return and refund policy: proposed 3-day reporting window for damaged, defective, or incorrect cosmetics items.',
+    'Bee & Beauty return and refund policy: 3-day reporting window for damaged, defective, or incorrect cosmetics items.',
 };
 
 export default function ReturnPolicyPage() {
@@ -35,12 +34,6 @@ export default function ReturnPolicyPage() {
           Clear, hygienic, and honest procedures designed to safeguard your beauty purchases.
         </p>
       </div>
-
-      {/* Staging disclaimer */}
-      <PolicyDisclaimer
-        title="Return Policy Status: Draft for Development (Pending Business Approval)"
-        message="The proposed 3-day reporting window and refund workflows below are development guidelines pending legal review and formal owner approval. Do not consider these clauses finalized until confirmed by Bee & Beauty management."
-      />
 
       {/* 3 Pillars Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-10 font-sans">
@@ -98,7 +91,7 @@ export default function ReturnPolicyPage() {
               <strong>Manufacturing Defect:</strong> Faulty applicator, malfunctioning dropper, or formulation anomaly upon opening.
             </li>
             <li>
-              <strong>Incorrect Product or Shade:</strong> The delivered item does not match your confirmed order receipt.
+              <strong>Incorrect Product:</strong> The delivered item does not match your confirmed order receipt.
             </li>
             <li>
               <strong>Missing Items:</strong> An item from your bundle or order receipt was omitted from the outer shipping parcel.
@@ -114,7 +107,7 @@ export default function ReturnPolicyPage() {
             Under Bangladesh consumer health standards, cosmetics and personal care products come into direct contact with mucous membranes and skin. Consequently:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-[#666666]">
-            <li>Products with unsealed plastic wrap, broken tamper seals, or evidence of swatching cannot be returned or refunded.</li>
+            <li>Products with unsealed plastic wrap, broken tamper seals, or signs of use cannot be returned or refunded.</li>
             <li>Changes of mind after product opening or testing are ineligible for return.</li>
             <li>Damage resulting from improper customer handling, dropping, or extreme temperature exposure after delivery is not covered.</li>
           </ul>
@@ -126,7 +119,7 @@ export default function ReturnPolicyPage() {
           </h2>
           <ol className="list-decimal pl-5 space-y-2 text-[#666666]">
             <li>
-              <strong>Capture Clear Evidence:</strong> Take clear photographs or a short video showing the outer shipping box, courier label, and the specific item defect or incorrect shade code.
+              <strong>Capture Clear Evidence:</strong> Take clear photographs or a short video showing the outer shipping box, courier label, and the specific item defect or incorrect item.
             </li>
             <li>
               <strong>Submit within 72 Hours:</strong> Message our WhatsApp concierge at{' '}

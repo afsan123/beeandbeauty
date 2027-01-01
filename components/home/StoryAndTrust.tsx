@@ -10,7 +10,7 @@ export function StoryAndTrust({ terms }: { terms: DeliveryTerms }) {
       `Outside Dhaka ${formatPrice(terms.outsideFee)}`,
       `${terms.outsideAdvanceRequired ? 'Delivery charge paid in advance, ' : ''}target 48 hours`,
     ],
-    ['bKash and Nagad', 'For the advance delivery charge'],
+    ['Ask before you buy', 'Product help on WhatsApp'],
   ];
 
   return (

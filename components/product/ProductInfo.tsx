@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Check, Heart, MapPin, Shield, Truck } from 'lucide-react';
 import { Product, Shade } from '../../data/types';
@@ -12,6 +12,8 @@ import { useCart } from '../../store/cart';
 import { dhakaDelivery, freeDeliverySummary, outsideDelivery, type DeliveryTerms } from '../../lib/deliveryText';
 import { useWishlist } from '../../store/wishlist';
 import { cn } from '../../lib/cn';
+import { zoneForPostcode } from '../../lib/postcode';
+import { formatPrice } from '../../lib/formatters';
 import { useStorefrontRealtime } from '../../lib/services/realtimeStorefront.ts';
 
 export interface ProductInfoProps {
@@ -35,6 +37,20 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
   const [quantity, setQuantity] = useState(1);
   const [pincode, setPincode] = useState('');
   const [pincodeMessage, setPincodeMessage] = useState<string | null>(null);
+  const [pincodeError, setPincodeError] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // Phones get a fixed "Add to bag" bar once the main button has scrolled away.
+  useEffect(() => {
+    const button = addButton.current;
+    if (!button) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
 
   // Real-time catalog and inventory synchronization
   useStorefrontRealtime({
@@ -78,15 +94,11 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
 
   const handleCheckPincode = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pincode.length >= 4) {
-      if (pincode.startsWith('1')) {
-        setPincodeMessage(`Inside Dhaka: target 24 hours, ${dhakaDelivery(terms)}.`);
-      } else {
-        setPincodeMessage(`Outside Dhaka: target 48 hours, ${outsideDelivery(terms)}.`);
-      }
-    } else {
-      setPincodeMessage('Please enter a valid 4-digit postal code.');
-    }
+    const zone = zoneForPostcode(pincode);
+    setPincodeError(!zone);
+    if (zone === 'dhaka') setPincodeMessage(`Inside Dhaka: target 24 hours, ${dhakaDelivery(terms)}.`);
+    else if (zone === 'outside') setPincodeMessage(`Outside Dhaka: target 48 hours, ${outsideDelivery(terms)}.`);
+    else setPincodeMessage('Please enter a valid 4-digit postal code.');
   };
 
   return (
@@ -119,7 +131,7 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
       {/* Ratings bar */}
       <div className="flex items-center gap-3">
         <Rating rating={currentProduct.rating} reviewCount={currentProduct.reviewCount} size="md" />
-        <span className="text-neutral-300">|</span>
+        {currentProduct.reviewCount > 0 && <span className="text-neutral-300">|</span>}
         <span
           className={cn(
             'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-[2px]',
@@ -158,6 +170,7 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
         <QuantityStepper value={quantity} onChange={setQuantity} size="md" />
 
         <button
+          ref={addButton}
           type="button"
           onClick={handleAddToBag}
           disabled={!isStockAvailable}
@@ -184,9 +197,21 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
         </button>
       </div>
 
+      {showBar && isStockAvailable && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-[#F0E6DD] bg-white py-3 pl-4 pr-24 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs text-[#2C2C2C]">{currentProduct.title}</p>
+            <p className="text-sm font-bold text-[#6A1B6D]">{formatPrice(currentProduct.price)}</p>
+          </div>
+          <button type="button" onClick={handleAddToBag} className="min-h-11 shrink-0 cursor-pointer rounded-[2px] bg-[#6A1B6D] px-4 text-xs font-bold uppercase tracking-wider text-white">
+            Add to Bag
+          </button>
+        </div>
+      )}
+
       {/* Only details the team entered */}
       <div className="flex flex-wrap items-center gap-2 pt-2">
-        {([['Size', product.size], ['Finish', product.details.finish], ['Origin', product.details.origin]] as const)
+        {([['Size', product.size || product.details.netWeight], ['Finish', product.details.finish], ['Origin', product.details.origin]] as const)
           .filter(([, value]) => value)
           .map(([label, value]) => (
             <span key={label} className="rounded-[2px] border border-[#F0E6DD] bg-[#FFF9F5] px-2.5 py-1 text-[11px] font-semibold text-[#6A1B6D]">
@@ -202,7 +227,10 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
             <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
-              placeholder="Enter District Postal Code (e.g. 1213)"
+              inputMode="numeric"
+              maxLength={4}
+              aria-label="Postal code"
+              placeholder="Postal code, e.g. 1213"
               value={pincode}
               onChange={(e) => setPincode(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#F0E6DD] rounded-[2px] outline-hidden focus:border-[#6A1B6D]"
@@ -216,8 +244,8 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
           </button>
         </form>
         {pincodeMessage && (
-          <p className="text-[11px] text-[#2E7D32] mt-1.5 font-medium flex items-center gap-1">
-            <Check size={12} /> {pincodeMessage}
+          <p role="status" className={cn('text-[11px] mt-1.5 font-medium flex items-center gap-1', pincodeError ? 'text-[#C53030]' : 'text-[#2E7D32]')}>
+            {!pincodeError && <Check size={12} />} {pincodeMessage}
           </p>
         )}
       </div>
