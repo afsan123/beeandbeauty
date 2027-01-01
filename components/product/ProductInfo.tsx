@@ -43,13 +43,14 @@ export function ProductInfo({ product, terms }: ProductInfoProps) {
 
   // Phones get a fixed "Add to bag" bar once the main button has scrolled away.
   useEffect(() => {
-    const button = addButton.current;
-    if (!button) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
-    );
-    observer.observe(button);
-    return () => observer.disconnect();
+    // A scroll check, not an observer: a fast flick can jump past the button unnoticed.
+    const onScroll = () => {
+      const button = addButton.current;
+      if (button) setShowBar(button.getBoundingClientRect().bottom < 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Real-time catalog and inventory synchronization
