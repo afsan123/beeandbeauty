@@ -20,7 +20,7 @@ export function OrderSummary({ items, quote, error, onRetry, onRemove }: OrderSu
   return (
     <div className="bg-[#FAF8F5] border border-[#EAE2D5] rounded-[2px] p-5 text-[#111111]">
       <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111] pb-3 border-b border-[#E8DFD1]">
-        Order Summary ({count} items)
+        Order Summary ({count} {count === 1 ? 'item' : 'items'})
       </h3>
 
       <div className="divide-y divide-[#EFE7DC] max-h-72 overflow-y-auto py-2 pr-1">

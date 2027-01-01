@@ -81,14 +81,14 @@ export function Logo({
         // The whole supplied logo file: it is never cropped or redrawn.
         return (
           <div className={cn('flex items-center gap-1.5 md:gap-2.5', className)}>
-            <div className="relative h-11 w-11 shrink-0 md:h-16 md:w-16">
+            <div className="relative h-9 w-9 shrink-0 min-[360px]:h-11 min-[360px]:w-11 md:h-16 md:w-16">
               <Image src="/images/logo.png" alt="" fill priority className="object-contain" sizes="64px" />
             </div>
             <div className="min-w-0 text-left">
-              <span className="block whitespace-nowrap font-serif text-lg font-bold leading-tight text-[#6A1B6D] md:text-2xl">
+              <span className="block whitespace-nowrap font-serif text-base font-bold leading-tight text-[#6A1B6D] min-[360px]:text-lg md:text-2xl">
                 BEE &amp; BEAUTY
               </span>
-              {!hideMotto && <span className="hidden sm:block text-[11px] leading-snug text-[#6B5A6B] md:text-[13px]">{MOTTO}</span>}
+              {!hideMotto && <span className="hidden sm:block min-[1180px]:max-[1279px]:hidden text-[11px] leading-snug text-[#6B5A6B] md:text-[13px]">{MOTTO}</span>}
             </div>
           </div>
         );

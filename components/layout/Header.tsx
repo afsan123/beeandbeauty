@@ -74,7 +74,7 @@ export function Header() {
             <Heart size={22} />
             {wishlistCount > 0 && <span className={COUNT}>{wishlistCount}</span>}
           </Link>
-          <button type="button" onClick={openDrawer} aria-label={`Cart (${totals.itemCount} items)`} className={ICON}>
+          <button type="button" onClick={openDrawer} aria-label={`Cart (${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'})`} className={ICON}>
             <ShoppingBag size={22} />
             {totals.itemCount > 0 && <span className={COUNT}>{totals.itemCount}</span>}
           </button>

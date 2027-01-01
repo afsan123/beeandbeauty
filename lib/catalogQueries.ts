@@ -14,6 +14,6 @@ export function relatedProducts(products: Product[], target: Product, limit = 4)
  * each hide when empty, so this keeps products on the page when all of them do.
  */
 export function homeFallbackProducts(products: Product[], limit = 8): Product[] {
-  if (products.some((p) => p.isNewLaunch || p.brandName || p.price <= 499)) return [];
+  if (products.some((p) => p.isNewLaunch || p.price <= 499)) return [];
   return [...products].sort((a, b) => Number(b.inStock) - Number(a.inStock)).slice(0, limit);
 }

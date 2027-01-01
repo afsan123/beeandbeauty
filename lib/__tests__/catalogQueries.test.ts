@@ -14,9 +14,13 @@ describe('home page fallback rail', () => {
   });
 
   it('stays hidden when another product rail already renders', () => {
-    for (const extra of [{ isNewLaunch: true }, { brandName: 'COSRX' }, { price: 499 }]) {
+    for (const extra of [{ isNewLaunch: true }, { price: 499 }]) {
       assert.deepEqual(homeFallbackProducts([product(1), product(2, extra)]), []);
     }
+  });
+
+  it('still shows when products only have brands', () => {
+    assert.equal(homeFallbackProducts([product(1, { brandName: 'COSRX' })]).length, 1);
   });
 
   it('is empty for an empty catalog', () => {

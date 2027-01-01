@@ -7,7 +7,11 @@ import { ProductCard } from '../catalog/ProductCard';
 
 /** Labelled "Popular picks": there is no sales data yet to call anything best selling. */
 export function BrandPicks({ products }: { products: Product[] }) {
-  const brands = [...new Set(products.flatMap((p) => (p.brandName ? [p.brandName] : [])))].sort();
+  // The brand with the most products leads, so the first tab is never a lone item.
+  const size = (name: string) => products.filter((p) => p.brandName === name).length;
+  const brands = [...new Set(products.flatMap((p) => (p.brandName ? [p.brandName] : [])))].sort(
+    (a, b) => size(b) - size(a) || a.localeCompare(b)
+  );
   const [selected, setSelected] = useState<string>();
   if (brands.length === 0) return null;
 
